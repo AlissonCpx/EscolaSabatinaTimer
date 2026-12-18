@@ -6,10 +6,10 @@ app.setPath('userData',require('fs').mkdtempSync(require('path').join(require('o
 app.whenReady().then(async () => {
   const warnings=[];
   const overlay = createQuietOverlay(()=>{}, text => warnings.push(text));
-  const key = 'Ctrl + Y';
+  const key = 'Ctrl + Alt + Shift + Y';
   try {
     assert.ok(overlay.setShortcut(key));
-    assert.ok(globalShortcut.isRegistered('Ctrl+Y'));
+    assert.ok(globalShortcut.isRegistered('Ctrl+Alt+Shift+Y'));
     console.log('OK Atalho global registrado');
     const monitor = screen.getPrimaryDisplay();
     overlay.update({mode:'active',monitor:monitor.id,level:8,until:0});
@@ -29,16 +29,16 @@ app.whenReady().then(async () => {
       console.log('OK Janela superior com passagem de cliques');
     }
     console.log('OK Janela visível, acima das demais e sem foco', win.getBounds(), monitor.bounds);
-    console.log('Teclas registradas', ['Shift+=','numadd','-','numsub'].map(k=>[k,globalShortcut.isRegistered(k)]));
+    console.log('Teclas registradas', ['Shift+=','numadd','-','numsub','Ctrl+Up','Ctrl+Down','Ctrl+Right','Ctrl+Shift+Down'].map(k=>[k,globalShortcut.isRegistered(k)]));
     assert.deepEqual(warnings,[]);
     assert.equal(await win.webContents.executeJavaScript("document.querySelectorAll('#notice .lit').length"),32);
     overlay.update({mode:'hidden',monitor:monitor.id,level:8,until:0});
-    for (const key of ['Shift+=','numadd','-','numsub']) assert.ok(!globalShortcut.isRegistered(key));
+    for (const key of ['Shift+=','numadd','-','numsub','Ctrl+Up','Ctrl+Down','Ctrl+Right','Ctrl+Shift+Down']) assert.ok(!globalShortcut.isRegistered(key));
     await wait(950);
     assert.ok(!win.isVisible());
     console.log('OK Aviso oculto e teclas liberadas');
   } finally {
     overlay.destroy();
   }
-  assert.ok(!globalShortcut.isRegistered('Ctrl+Y'));
+  assert.ok(!globalShortcut.isRegistered('Ctrl+Alt+Shift+Y'));
 }).then(()=>app.exit(0),e=>{console.error(e);app.exit(1)});

@@ -9,6 +9,10 @@ function createQuietOverlay(sendKey, report) {
   let win, state, label, ready = false, hideTimer;
   let binding = '', lastToggle = 0;
   const levels = new Set();
+  const controls = [
+    ['Shift+=','+'], ['numadd','+'], ['-','-'], ['numsub','-'],
+    ['Ctrl+Down','-'], ['Ctrl+Up','+'], ['Ctrl+Right','model'], ['Ctrl+Shift+Down','auto']
+  ];
 
   function target() {
     const monitors = screen.getAllDisplays();
@@ -81,10 +85,16 @@ function createQuietOverlay(sendKey, report) {
     clearTimeout(hideTimer);
     if (next.mode !== 'active') releaseLevels();
     else if (!wasActive) {
-      for (const [key, action] of [['Shift+=','+'], ['numadd','+'], ['-','-'], ['numsub','-']]) {
-        if (register(key, () => sendKey(action))) levels.add(key);
+      for (const [key, action] of controls) {
+        let last = 0;
+        if (register(key, () => {
+          const now = Date.now();
+          if ((action === 'model' || action === 'auto') && now-last < 450) return;
+          last = now;
+          sendKey(action);
+        })) levels.add(key);
       }
-      if (levels.size < 4) report('Algumas teclas de nível estão ocupadas. Use os botões − e +.');
+      if (levels.size < controls.length) report('Alguns atalhos estão ocupados. Use os botões do painel.');
     }
     if (!win && next.mode !== 'hidden') create();
     refresh();

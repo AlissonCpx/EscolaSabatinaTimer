@@ -9,7 +9,11 @@ app.setAppPath(root);app.setPath('userData',fs.mkdtempSync(path.join(require('os
 const keys = new Map();
 const nativeRegister = globalShortcut.register.bind(globalShortcut);
 globalShortcut.register = (key, callback) => {
-  if (!nativeRegister(key,callback)) return false;
+  // The operator may still have another version running with Ctrl+Y.
+  if (!nativeRegister(key,callback)) {
+    if (key !== 'Ctrl+Y' || !nativeRegister('Ctrl+Alt+Shift+Y', callback)) return false;
+    console.log('Teste isolado com Ctrl+Alt+Shift+Y');
+  }
   keys.set(key,callback);
   return true;
 };
@@ -41,7 +45,18 @@ app.once('browser-window-created',(_,panel)=>{
       assert.equal(await status(),'8');
       assert.ok(panel.isMinimized());
       console.log('OK Ajustes com painel minimizado');
-      for(let i=0;i<5;i++){keys.get('-')();await wait(70)}
+      keys.get('Ctrl+Right')();
+      keys.get('Ctrl+Down')();
+      await wait(250);
+      assert.equal(await status(),'7');
+      assert.equal(await notice.webContents.executeJavaScript("document.querySelector('#notice').dataset.model"),'serene');
+      keys.get('Ctrl+Up')();
+      await wait(250);
+      assert.equal(await status(),'8');
+      console.log('OK Modelo e nível por atalho global');
+      for(let i=0;i<4;i++){keys.get('-')();await wait(70)}
+      keys.get('Ctrl+Shift+Down')();
+      await wait(3300);
       assert.equal(await status(),'3');
       assert.ok(!globalShortcut.isRegistered('-'));
       await until(()=>!notice.isVisible());
@@ -60,4 +75,4 @@ app.once('browser-window-created',(_,panel)=>{
   });
 });
 require(path.join(root,'main.js'));
-setTimeout(()=>app.exit(1),24000);
+setTimeout(()=>app.exit(1),35000);

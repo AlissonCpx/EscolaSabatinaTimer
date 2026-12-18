@@ -160,3 +160,22 @@ kbd {padding:3px 6px;background:#1c2335;border:1px solid var(--edge);border-radi
 
 #shortcut.unavailable {color:#ffca85;border-color:#ffca85}
 #shortcut.unavailable span:before {content:"Indisponível · "}
+#models {display:flex;gap:4px;margin:10px 0 6px;background:#101827;border-radius:10px;padding:3px}
+#models button {flex:1;font-size:14px;background:transparent;border:0;color:#b4bfd5;min-height:32px;padding:0 5px}
+#models button[aria-pressed=true] {background:#344361;color:#fff}
+#models button[data-model=serene][aria-pressed=true] {background:#24514e;color:#ffedbb}
+#models button[data-model=ja][aria-pressed=true] {background:#493c7c;color:#dffef5}
+#quiet .actions button {font-size:14px;padding-inline:7px;line-height:1.2;gap:6px}
+#auto-quiet {color:#cbd5ff}
+#quiet .actions {gap:7px}
+#quiet-hint {font-size:13px}
+#quiet .level-control {margin:10px 0}
+.key-guide {display:grid;grid-template-columns:1fr auto;gap:9px;align-items:center;margin:18px 0;font-size:13px}
+.key-guide kbd {text-align:center}
+@media(max-width:970px){#quiet .actions .icon {display:none}}
+@media(max-height:700px){
+ #models {margin-top:5px}
+ #quiet .level-control {margin:4px 0}
+ #quiet .wave {height:36px}
+ .tips {display:none}
+}

@@ -6,44 +6,16 @@
   const api = window.electronAPI;
   const meter = $('div.wave');
   const notice = $('#notice');
-  const count = 40;
-  const calm = 3;
-  const initial = 8;
-  const thanksDuration = 5000;
-  for (let i = 0; i < count; i++) {
-    const bar = document.createElement('i');
-    meter.appendChild(bar);
-  }
-
-  // A slowly varying envelope and small local differences suggest voices
-  // settling down. Only the operator can change the actual level.
-  let sampleTimer;
-  function animate() {
-    const strength = .56 + Math.random() * .44;
-    let wave = Math.random();
-    for (const bar of meter.children) {
-      wave = .36 * wave + .64 * Math.random();
-      bar.style.setProperty('--height', (24 + 78 * wave * strength) + '%');
-    }
-    sampleTimer = setTimeout(animate, 155 + Math.random() * 165);
-  }
-
-  function draw(level, active) {
-    clearTimeout(sampleTimer);
-    if (active && !matchMedia('(prefers-reduced-motion: reduce)').matches) animate();
-    else Array.from(meter.children).forEach((bar,i) => {
-      bar.style.setProperty('--height', (42 + 44 * Math.abs(Math.sin(i * 2.6) * Math.cos(i * .39))) + '%');
-    });
-    meter.classList.toggle('moving', active);
-    meter.setAttribute('aria-valuenow', level);
-    meter.style.setProperty('--amplitude', .2 + .08 * level);
-    Array.from(meter.children).forEach((bar, i) => {
-      bar.classList.toggle('lit', i < level * count / 10);
-    });
-  }
+  const calm = 3, initial = 8, thanksDuration = 5000;
+  const {draw,stop} = QuietMeter.create(meter);
 
   function keyName(e) {
     if (e.metaKey) return '';
+    if (e.ctrlKey && !e.altKey) {
+      if (e.code === 'ArrowDown') return e.shiftKey ? 'auto' : '-';
+      if (!e.shiftKey && e.code === 'ArrowUp') return '+';
+      if (!e.shiftKey && e.code === 'ArrowRight') return 'model';
+    }
     if ((e.ctrlKey || e.altKey) && /^Key[A-Z]$/.test(e.code)) {
       return [e.ctrlKey && 'Ctrl', e.altKey && 'Alt', e.shiftKey && 'Shift', e.code.slice(-1)].filter(Boolean).join(' + ');
     }
@@ -68,19 +40,25 @@
     const observer = new ResizeObserver(position);
     observer.observe(notice);
     window.addEventListener("resize", position);
-    api.onQuiet(({ mode, level, until, label: rect }) => {
+    api.onQuiet(({ mode, level, until, model, label: rect }) => {
       label = rect;
       clearTimeout(expiry);
       const thanks = mode === 'thanks';
       const remaining = until - Date.now();
       const show = mode === 'active' || (thanks && remaining > 0);
       notice.classList.toggle('visible', show);
-      if (!show) { clearTimeout(sampleTimer); meter.classList.remove('moving'); return; }
+      if (!show) { stop(); return; }
       notice.classList.toggle('thanks', thanks);
-      notice.querySelector('span').textContent = thanks ? 'Obrigado pelo silêncio!' : 'Um pouco de silêncio, por favor';
-      draw(level, true);
+      notice.dataset.model = model || 'classic';
+      const messages = {
+        classic: ['Um pouco de silêncio, por favor', 'Obrigado pelo silêncio!'],
+        serene: ['Um momento de reverência', 'Obrigado pela reverência!'],
+        ja: ['Vamos ouvir juntos?', 'Valeu pelo silêncio!']
+      };
+      notice.querySelector('span').textContent = (messages[model] || messages.classic)[thanks ? 1 : 0];
+      draw(level, true, model);
       position();
-      if (thanks) expiry = setTimeout(() => notice.classList.remove('visible'), remaining);
+      if (thanks) expiry = setTimeout(() => { stop(); notice.classList.remove('visible'); }, remaining);
     });
     return;
   }
@@ -91,6 +69,12 @@
   const valid = /^(Ctrl( \+ Alt)?|Alt)( \+ Shift)? \+ [A-Z]$/;
   let shortcut = valid.test(saved) ? saved : defaultKey;
   let mode = 'hidden', level = initial, until = 0, expiry;
+  const modelKey = 'sabatina-quiet-model';
+  const models = QuietMeter.models;
+  let model = localStorage.getItem(modelKey);
+  if (!models.includes(model)) model = models[0];
+  const auto = $('#auto-quiet');
+  let interval;
   const toggle = $('#toggle-quiet');
   const finish = $('#finish-quiet');
   const dialog = $('#keys');
@@ -100,20 +84,27 @@
   function paint() {
     const active = mode === 'active';
     const shown = mode !== 'hidden';
-    draw(level, active);
+    draw(level, shown, model);
+    document.querySelectorAll('#models button').forEach(button => {
+      button.setAttribute('aria-pressed', button.dataset.model === model);
+    });
+    auto.hidden = !active;
+    auto.textContent = interval ? 'Parar redução' : 'Reduzir aos poucos';
     toggle.querySelector('span').textContent = shown ? 'Ocultar aviso' : 'Mostrar aviso';
     toggle.setAttribute('aria-pressed', shown);
     finish.hidden = !active;
     $('#quieter').disabled = mode === 'thanks' || (!active && level <= calm + 1);
     $('#louder').disabled = mode === 'thanks' || level === 10;
     $('#shortcut span').textContent = shortcut;
-    if (!shown) hint.textContent = 'Funciona sobre outros programas, mesmo sem projetar.';
+    if (!shown) hint.textContent = 'Clique no atalho para ver os controles por teclado.';
+    else if (interval) hint.textContent = 'Nível ' + level + ' de 10 · Redução automática até o nível 3.';
     else if (active) hint.textContent = 'Nível ' + level + ' de 10 · Ao chegar a ' + calm + ', o aviso agradece.';
     else hint.textContent = 'Agradecimento na tela por 5 segundos.';
   }
 
   function update(next) {
     clearTimeout(expiry);
+    if (next !== 'active') stopAuto();
     mode = next;
     until = 0;
     if (mode === 'thanks') {
@@ -126,10 +117,32 @@
   }
 
   function sync() {
-    api.sendQuiet({ mode, level, until, monitor: selectedDisplayId });
+    api.sendQuiet({ mode, level, until, model, monitor: selectedDisplayId });
   }
 
-  function change(delta) {
+  function setModel(next) {
+    model = next;
+    localStorage.setItem(modelKey, model);
+    paint();
+    sync();
+  }
+  document.querySelectorAll('#models button').forEach(button => {
+    button.onclick = () => setModel(button.dataset.model);
+  });
+
+  function stopAuto() {
+    clearInterval(interval);
+    interval = null;
+  }
+  auto.onclick = () => {
+    if (mode !== 'active') return;
+    if (interval) stopAuto();
+    else interval = setInterval(() => change(-1, true), 3000);
+    paint();
+  };
+
+  function change(delta, automatic = false) {
+    if (!automatic) stopAuto();
     if (mode === 'thanks') return;
     level = Math.min(10, Math.max(mode === 'active' ? calm : calm + 1, level + delta));
     update(level <= calm ? 'thanks' : mode);
@@ -140,6 +153,8 @@
     if (key === shortcut) {
       if (mode !== 'thanks') update(mode === 'active' ? 'thanks' : 'active');
     }
+    else if (mode === 'active' && key === 'auto') auto.click();
+    else if (mode === 'active' && key === 'model') setModel(models[(models.indexOf(model)+1)%models.length]);
     else if (mode === 'active' && (key === '-' || key === '+')) change(key === '-' ? -1 : 1);
     else return false;
     return true;
@@ -187,7 +202,7 @@
       return;
     }
     if (!key || e.target.closest?.('input, textarea, [contenteditable]')) return;
-    if (e.repeat && key === shortcut) e.preventDefault();
+    if (e.repeat && [shortcut, 'auto', 'model'].includes(key)) e.preventDefault();
     if (!e.repeat && handle(key)) e.preventDefault();
   });
   api.onQuietKey(key => {

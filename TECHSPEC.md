@@ -42,7 +42,7 @@ O processo principal registra o atalho global com globalShortcut, envia os coman
 
 No Windows, npm run test:overlay verifica a janela nativa e o registro de atalhos. O teste mostra o aviso brevemente no monitor principal e requer que as teclas estejam livres.
 
-quiet.js varia a altura das barras enquanto o aviso está ativo. O nível é manual e a animação respeita a preferência de movimento reduzido. Ao reduzir até 3 ou ao repetir o atalho, o painel inicia cinco segundos de agradecimento com as barras em nível baixo. Ocultar pelo painel continua disponível para interrupção imediata. O indicador não lê áudio. ResizeObserver verifica se a etapa ocupa o canto inferior e pode transferir o aviso para cima.
+meter.js simula quatro grupos de vozes com pausas e variações de intensidade. As três visualizações usam o mesmo sinal dependente do tempo. quiet.js controla o nível manual e a redução opcional a cada três segundos. A preferência sabatina-quiet-model persiste a escolha entre classic, serene e ja. A animação respeita a preferência de movimento reduzido. Ao reduzir até 3 ou ao repetir o atalho, o painel inicia cinco segundos de agradecimento com as barras em nível baixo. Ocultar pelo painel continua disponível para interrupção imediata. O indicador não lê áudio. ResizeObserver verifica se a etapa ocupa o canto inferior e pode transferir o aviso para cima.
 
 ## Persistência
 
