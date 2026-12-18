@@ -1,288 +1,44 @@
-# Escola Sabatina Timer — Especificação Técnica
+# Escola Sabatina Timer — guia técnico
 
-## Visão Geral
+## Responsabilidades
 
-Aplicativo desktop Electron para controle visual de tempo da Escola Sabatina em igrejas Adventistas do Sétimo Dia. Exibe um relógio analógico com arcos coloridos representando cada etapa do programa, projetado em tela secundária via fullscreen frameless.
+| Arquivo em app/ | Responsabilidade |
+| --- | --- |
+| main.js | Monitores, janelas e último estado recebido do painel |
+| preload.js | Ponte IPC via contextBridge, com isolamento de contexto |
+| timer.js | Cálculos puros compartilhados pelo Node e pelos dois renderizadores |
+| control.html e control.js | Edição das etapas, atalhos, relógio do operador e persistência |
+| designer.js e designer.css | Formulário de aparência e prévia isolada |
+| appearance.js e projection.css | Validação das preferências, contraste e layout responsivo |
+| display.html e display.js | Projeção, arcos SVG, contagem e acorde final via Web Audio |
+| fonts.css | Fontes locais fornecidas pelo Fontsource |
 
----
+Ao criar um arquivo de execução, confira a lista build.files em package.json. Os testes ficam fora do pacote.
 
-## Arquitetura
+## Relógio
 
-### Processo Principal (`main.js`)
+O painel define os instantes de início, fim e pausa em milissegundos. A projeção recebe esses valores, sem calcular uma segunda duração de pausa. Ao retomar, início e fim avançam pelo mesmo intervalo. A interpolação cúbica de dez segundos afeta apenas a posição do ponteiro. O tempo restante arredonda para cima, inclusive no último segundo.
 
-Responsável por:
-- Criar e gerenciar duas `BrowserWindow` (controle e display)
-- Detectar monitores via `screen.getAllDisplays()`
-- Manter `currentTimerState` — estado sincronizado do timer para que o display possa ser aberto após o início
-- Encaminhar comandos IPC `timer-command` do controle para o display
-- Atualizar `currentTimerState` em cada tipo de comando (`start`, `adjustEnd`, `updatePhases`, `pause`, `resume`, `reset`)
+Timer.position considera o intervalo de cada etapa fechado no início e aberto no fim. A última recebe a fração de minuto restante quando o operador escolhe uma hora exata. Timer.redistribute distribui minutos inteiros pelo método dos maiores restos, com mínimo de um minuto e proteção do trecho já transcorrido da etapa atual. A função só altera os objetos após validar o orçamento. Etapas desativadas ficam fora da lista enviada ao cálculo.
 
-### Preload (`preload.js`)
+O painel bloqueia a edição de etapas concluídas e impede a remoção ou troca de posição da atual. As próximas podem ser reorganizadas. Uma alteração de nome ou cor atualiza as duas telas.
 
-Bridge segura via `contextBridge.exposeInMainWorld('electronAPI', {...})`:
-- `getDisplays()` — lista monitores disponíveis
-- `openDisplay(displayId)` / `closeDisplay()` — gerencia janela de projeção
-- `sendTimerCommand(command)` — envia comando para display via IPC
-- `onTimerCommand(callback)` — recebe comandos no display
-- `getTimerState()` — obtém estado atual (para sincronização)
-- `onDisplayClosed(callback)` — notifica controle quando display fecha
+## Comunicação
 
-### Janela de Controle (`control.html`)
+O canal timer-command transporta três tipos de mensagem.
 
-Painel do operador com:
-- Seletor de monitor + botão abrir/fechar display
-- Mini preview SVG do relógio com arcos e ponteiro
-- Lista editável de etapas (nome, minutos, cor, ativar/desativar)
-- Botões adicionar/remover/mover etapa
-- Input de hora final do programa
-- Botões iniciar, pausar, reset
-- Botões de ajuste ±5min, ±1min
-- Opções: mostrar cronômetro por etapa, tocar som ao concluir
-- Botão "Restaurar padrão"
-- Status text + feedback de validação
+- start contém o estado completo, inclusive fases, opções, pausa, transição, aparência e motivo da atualização. Reiniciar a animação cancela o quadro pendente.
+- style altera somente a aparência. O processo principal preserva os dados da sessão para uma reabertura.
+- reset limpa a sessão e preserva a aparência.
 
-### Janela de Display (`display.html`)
+Ao carregar o display, did-finish-load envia o último estado disponível. A projeção evita repetir o som ao abrir uma sessão já encerrada. A prévia é uma instância de display.html em iframe que recebe uma amostra pausada do formulário por postMessage e nunca toca o som.
 
-Tela de projeção fullscreen com:
-- Relógio analógico SVG (centro 200,200, raio 160)
-- Arcos coloridos por etapa com filtros de glow dinâmicos
-- Ponteiro animado via `requestAnimationFrame`
-- Label da etapa atual
-- Barra de progresso da etapa
-- Cronômetro countdown da etapa (com fade suave em ajustes)
-- Logo da Escola Sabatina no centro do relógio
-- Cursor oculto (`cursor: none`)
+## Persistência
 
----
+As chaves sabatina-phases, sabatina-options, sabatina-end-time, sabatina-selected-monitor e sabatina-appearance usam localStorage. O leitor de etapas aceita o campo legado weight. Preferências inválidas voltam aos padrões. A sessão em andamento permanece em memória até fechar o aplicativo.
 
-## Sistema de Etapas
+## Verificação
 
-### Modelo de Dados
-
-```javascript
-phase = {
-  name: string,      // Nome editável (ex: "Confraternização")
-  minutes: number,   // Duração em minutos (mínimo 1)
-  color: string,     // Cor hex (ex: "#F5C842")
-  enabled: boolean   // Se a etapa está ativa
-}
-```
-
-### Padrão
-
-| Etapa | Minutos | Cor |
-|-------|---------|-----|
-| Confraternização | 10 | #F5C842 (dourado) |
-| Estudo da Lição | 30 | #4A90D9 (azul) |
-| Pastoreiro | 15 | #6BAE75 (verde) |
-
-### Cálculo de Tempo
-
-- Cada etapa ativa recebe uma **proporção** do tempo total: `phase.minutes / totalActiveMinutes`
-- O arco SVG cobre `ratio * 360` graus
-- `getPhaseInfo(elapsed, totalSeconds)` calcula qual etapa está ativa e o progresso dentro dela
-- `getActivePhases()` retorna apenas etapas com `enabled: true`
-
-### Redistribuição
-
-Quando o tempo total muda (ajuste de hora final, botões +/-):
-- `redistributeMinutes(newTotalMin)` redistribui os minutos proporcionalmente entre as etapas restantes
-- **Etapas concluídas ficam travadas** — `getCompletedMinutes()` soma as já finalizadas
-- `getRemainingPhases()` retorna apenas as etapas a partir da atual
-- Validação: mínimo 1 minuto por etapa restante
-
----
-
-## Transição Suave
-
-Quando o operador ajusta o tempo, o display interpola suavemente em vez de saltar:
-
-### Variáveis
-
-```javascript
-let targetEndTimestamp = null;  // Alvo real (o que o operador definiu)
-let transitionStart = null;     // Timestamp de início da transição
-let transitionFrom = null;      // endTimestamp no momento do ajuste
-const TRANSITION_DURATION = 10000; // 10 segundos
-```
-
-### Lógica
-
-1. Operador ajusta → `targetEndTimestamp` é atualizado imediatamente
-2. `applyTransition()` chamada a cada frame:
-   - Se `targetEndTimestamp === null`, usa `endTimestamp` diretamente
-   - Senão, calcula progresso com easing `easeInOutCubic` sobre 10s
-   - Interpola `endTimestamp` entre `transitionFrom` e `targetEndTimestamp`
-3. O **controle** mostra o tempo alvo imediatamente (operador vê o real)
-4. O **display** interpola suavemente (projetor vê transição)
-
-### Easing
-
-```javascript
-function easeInOutCubic(t) {
-  return t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
-}
-```
-
----
-
-## Cronômetro por Etapa (Phase Timer)
-
-Exibe countdown da etapa atual na tela de projeção:
-
-- Usa `targetEndTimestamp` (tempo real) para cálculo, não o interpolado
-- Fade suave ao ajustar tempo: `smoothFadeUpdate()` adiciona classe `.fading` (opacity 0), espera 350ms, atualiza valor, remove `.fading` (opacity volta com CSS transition 0.3s)
-- Font size responsivo: `clamp(2rem, 4.5vw, 3.5rem)`
-- Cor da etapa com opacity `0.55` (base) / `0.99` (fase ativa)
-
----
-
-## Validação
-
-### Hora Final
-
-- Se horário já passou → "Horário já passou!" no status + reverte input
-- Se tempo insuficiente para etapas restantes → feedback + reverte
-- Ao corrigir com sucesso → status volta para "Em andamento"
-
-### Minutos por Etapa
-
-- Mínimo 1 minuto por etapa ativa
-- Input `min="1"`, validação `val >= 1`
-
-### Ajuste ±5min/±1min
-
-- Calcula tempo total após ajuste
-- Verifica se há minutos suficientes para etapas restantes
-- Se não, mostra feedback e bloqueia
-
----
-
-## Persistência (localStorage)
-
-| Chave | Conteúdo | Default |
-|-------|----------|---------|
-| `sabatina-phases` | Array de phases (JSON) | 3 etapas padrão |
-| `sabatina-end-time` | String "HH:MM" | "10:00" |
-| `sabatina-options` | `{ showPhaseTimer, playSoundOnEnd }` | `{ true, false }` |
-
----
-
-## Som ao Concluir
-
-Usa Web Audio API para tocar acorde C-E-G (dó-mi-sol):
-
-```javascript
-// 3 notas: C5 (523Hz), E5 (659Hz), G5 (784Hz)
-// Sine wave, 0.6s cada, com fade-out
-```
-
-Ativado pela opção `playSoundOnEnd` (desativado por padrão).
-
----
-
-## SVG do Relógio
-
-### Estrutura
-
-- ViewBox: `0 0 400 400`
-- Centro: `(200, 200)`, Raio: `160`
-- 12 marcas de hora (line elements)
-- Ponteiro: `line` de (200,200) a (200,55), rotacionado via `transform`
-- Arcos: `<path>` com `d` calculado via `describeArc()`
-- Filtros de glow: criados dinamicamente via `ensureGlowFilter(color)`
-
-### Cálculo de Arcos
-
-```javascript
-function polarToCartesian(cx, cy, r, angleDeg) {
-  const rad = (angleDeg - 90) * Math.PI / 180;
-  return { x: cx + r * Math.sin(rad), y: cy - r * Math.cos(rad) };
-}
-
-function describeArc(cx, cy, r, startAngle, endAngle) {
-  // Retorna path SVG com arco large-arc-flag baseado no ângulo
-}
-```
-
----
-
-## Comunicação IPC
-
-### Comandos (timer-command)
-
-| Tipo | Payload | Descrição |
-|------|---------|-----------|
-| `start` | `{ startTimestamp, endTimestamp, phases }` | Inicia sessão |
-| `adjustEnd` | `{ newEndTimestamp }` | Ajusta hora final |
-| `updatePhases` | `{ phases }` | Atualiza configuração de etapas |
-| `pause` | `{ pausedAt }` | Pausa timer |
-| `resume` | — | Retoma timer (main recalcula startTimestamp) |
-| `reset` | — | Reseta sessão |
-| `setOptions` | `{ showPhaseTimer, playSoundOnEnd }` | Envia opções para display |
-
-### Sincronização
-
-Quando o display é aberto após o timer já estar rodando:
-1. Main process envia `currentTimerState` (último estado `start` conhecido)
-2. Display recebe e configura `startTimestamp`, `endTimestamp`, `phases`
-3. Display calcula tempo decorrido e posição atual
-
----
-
-## Build
-
-### Configuração (package.json)
-
-```json
-{
-  "build": {
-    "appId": "com.escolasabatina.timer",
-    "productName": "Escola Sabatina Timer",
-    "win": {
-      "target": [{ "target": "portable", "arch": ["x64"] }],
-      "icon": "icon.png",
-      "signAndEditExecutable": false
-    },
-    "portable": { "artifactName": "EscolaSabatinaTimer.exe" }
-  }
-}
-```
-
-### Comandos
-
-| Comando | Descrição |
-|---------|-----------|
-| `npm start` | Executa em modo desenvolvimento |
-| `npm run build` | Gera .exe portable (Windows) |
-| `npm run build:nsis` | Gera instalador NSIS |
-
-### Notas
-
-- `signAndEditExecutable: false` — necessário porque Windows Defender bloqueia winCodeSign
-- Ícone do .exe pode ser embutido manualmente com Resource Hacker
-- Output: `app/dist/EscolaSabatinaTimer.exe` (~78MB)
-
----
-
-## Janelas
-
-### Controle
-
-- Tamanho: 600x950
-- Posição: monitor primário + offset (50, 10)
-- Resizable, minimizable, maximizable
-- `autoHideMenuBar: true`
-- Background: `#111827`
-
-### Display
-
-- Tamanho: fullscreen do monitor alvo
-- Frameless, non-resizable, non-movable
-- `alwaysOnTop: true`
-- Background: `#0a0e1a` / `#080c14`
-- Cursor oculto
-
----
-
-*Documento técnico gerado por Alisson Andrade com assistência do [Devin](https://cli.devin.ai).*
+- npm test executa os testes de cálculo, incluindo combinações de durações, limites de etapa e arredondamento.
+- npm run test:electron carrega as páginas e o preload em janelas fora da tela, usa um perfil temporário, simula os monitores e o encaminhamento IPC e controla o relógio. Verifica o DOM, as preferências e os modos de exibição em 800×600 e 1280×720.
+- Para validar em equipamento real, use um segundo monitor em modo estendido. Confira foco, tela cheia, saída por Esc e reabertura em pausa. Ative o som, deixe a sessão terminar e reabra a projeção para conferir que o acorde toca uma única vez. Verifique também a escala de tela do Windows e a legibilidade à distância.

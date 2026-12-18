@@ -31,9 +31,9 @@ function createControlWindow() {
 
   controlWindow = new BrowserWindow({
     width: 600,
-    height: 950,
+    height: Math.min(950, primary.workArea.height - 10),
     x: primary.bounds.x + 50,
-    y: primary.bounds.y + 10,
+    y: primary.workArea.y + 10,
     resizable: true,
     minimizable: true,
     maximizable: true,
@@ -43,6 +43,7 @@ function createControlWindow() {
     icon: path.join(__dirname, 'logo.png'),
     webPreferences: {
       preload: path.join(__dirname, 'preload.js'),
+      backgroundThrottling: false,
       contextIsolation: true,
       nodeIntegration: false
     }
@@ -83,41 +84,26 @@ function createDisplayWindow(displayId) {
     backgroundColor: '#0a0e1a',
     webPreferences: {
       preload: path.join(__dirname, 'preload.js'),
+      backgroundThrottling: false,
       contextIsolation: true,
       nodeIntegration: false
     }
   });
 
-  displayWindow.loadFile('display.html');
-
-  // Show and enter fullscreen after loading
-  displayWindow.once('ready-to-show', () => {
-    displayWindow.show();
-    displayWindow.setFullScreen(true);
-    displayWindow.focus();
-
-    // Sync current timer state to the newly opened display
-    if (currentTimerState) {
-      setTimeout(() => {
-        if (displayWindow && currentTimerState) {
-          displayWindow.webContents.send('timer-command', currentTimerState);
-        }
-      }, 300);
-    }
-
-    // Bring control window back to front
-    if (controlWindow) {
-      setTimeout(() => controlWindow.focus(), 500);
-    }
+  const win = displayWindow;
+  win.webContents.once('did-finish-load', () => {
+    if (displayWindow !== win) return;
+    if (currentTimerState) win.webContents.send('timer-command', currentTimerState);
+    win.show();
+    win.setFullScreen(true);
+    controlWindow?.focus();
   });
-
-  displayWindow.on('closed', () => {
+  win.on('closed', () => {
+    if (displayWindow !== win) return;
     displayWindow = null;
-    // Notify control window that display was closed
-    if (controlWindow) {
-      controlWindow.webContents.send('display-closed');
-    }
+    controlWindow?.webContents.send('display-closed');
   });
+  win.loadFile('display.html');
 }
 
 // === IPC Handlers ===
@@ -137,51 +123,18 @@ ipcMain.handle('open-display', (event, displayId) => {
 ipcMain.handle('close-display', () => {
   if (displayWindow) {
     displayWindow.close();
-    displayWindow = null;
   }
   return true;
 });
 
 // Forward timer commands from control to display
 ipcMain.on('timer-command', (event, command) => {
-  // Keep track of current state for syncing when display opens later
-  if (command.type === 'start') {
-    currentTimerState = command;
-  } else if (command.type === 'adjustEnd') {
-    if (currentTimerState) {
-      currentTimerState = { ...currentTimerState, type: 'start', startTimestamp: currentTimerState.startTimestamp, endTimestamp: command.newEndTimestamp };
-    }
-  } else if (command.type === 'updatePhases') {
-    if (currentTimerState) {
-      currentTimerState = { ...currentTimerState, phases: command.phases };
-    }
-  } else if (command.type === 'pause') {
-    if (currentTimerState) {
-      currentTimerState = { ...currentTimerState, isPaused: true, pausedAt: command.pausedAt };
-    }
-  } else if (command.type === 'resume') {
-    if (currentTimerState) {
-      const pauseDuration = Date.now() - (currentTimerState.pausedAt || Date.now());
-      currentTimerState = {
-        ...currentTimerState,
-        type: 'start',
-        startTimestamp: currentTimerState.startTimestamp + pauseDuration,
-        endTimestamp: currentTimerState.endTimestamp,
-        isPaused: false,
-        pausedAt: null
-      };
-    }
-  } else if (command.type === 'reset') {
-    currentTimerState = null;
-  }
-
-  // Forward to display window
-  if (displayWindow) {
-    if (command.type === 'resume' && currentTimerState) {
-      displayWindow.webContents.send('timer-command', currentTimerState);
-    } else {
-      displayWindow.webContents.send('timer-command', command);
-    }
+  if (event.sender !== controlWindow?.webContents) return;
+  currentTimerState = command.type === 'style'
+    ? { ...(currentTimerState ?? { type: 'reset' }), appearance: command.appearance }
+    : command;
+  if (displayWindow && !displayWindow.webContents.isLoadingMainFrame()) {
+    displayWindow.webContents.send('timer-command', command);
   }
 });
 

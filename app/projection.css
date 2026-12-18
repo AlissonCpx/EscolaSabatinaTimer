@@ -1,0 +1,71 @@
+[hidden] { display: none !important; }
+body { gap: 1.6vmin; line-height: 1.2; padding: 2vmin; }
+#header, #phase-label, #waiting-label, #progress-container, #phase-timer {
+  margin: 0;
+  min-height: 0;
+  flex: none;
+}
+#header { max-width: 95vw; gap: 1.8vmin; opacity: .84; }
+#header img { height: 5vmin; opacity: 1; }
+#header-text, #waiting-label { color: inherit; text-align: center; }
+#header-text {
+  font-size: calc(3.2vmin * var(--titleSize));
+  font-weight: 500; letter-spacing: .14em;
+  overflow-wrap: anywhere;
+}
+#waiting-label { font-size: 4vmin; opacity: .65; }
+#clock-container {
+  width: min(94vw, calc(59vmin * var(--clockSize)));
+  height: calc(59vmin * var(--clockSize));
+  min-height: 0;
+  display: grid;
+  place-items: center;
+  container-type: size;
+}
+#clock-svg, #digital { grid-area: 1 / 1; }
+#clock-svg { position: absolute; inset: 0; }
+.center-circle { fill: var(--background); }
+.center-dot, #clock-hand-tip, .phase-dot { fill: currentColor; }
+#clock-hand-line { stroke: currentColor; }
+.track-ring, .inner-ring { stroke: currentColor; opacity: .12; }
+.phase-arc { opacity: .32; }
+.phase-arc.active { opacity: 1; }
+.phase-arc.completed { opacity: .1; }
+#digital {
+  font: 600 15cqmin / 1 'Inter', sans-serif;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -.04em;
+  position: relative;
+}
+#digital::after {
+  content: 'TEMPO TOTAL RESTANTE';
+  display: block; text-align: center;
+  font: 500 2.6cqmin / 2 'Inter', sans-serif;
+  letter-spacing: .15em; opacity: .7;
+}
+[data-mode="analog"] #digital,
+[data-mode="digital"] #clock-svg,
+[data-mode="analog"] #ring-marker,
+[data-mode="ring"] :is(#clock-hand-line, #clock-hand-tip, .center-circle, .center-dot) { display: none; }
+[data-mode="digital"] #clock-container { width: 94vw; height: calc(32vmin * var(--clockSize)); }
+[data-mode="digital"] #digital { font-size: min(69cqh, 18cqw); }
+[data-mode="digital"] #digital::after { font-size: 9cqh; }
+#phase-label {
+  font-size: calc(6.4vmin * var(--phaseSize));
+  max-width: 96vw; overflow-wrap: anywhere;
+  display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2;
+  overflow: hidden;
+}
+#phase-label:empty, #phase-timer:empty { display: none; }
+#progress-container {
+  background: color-mix(in srgb, currentColor 17%, transparent);
+  width: min(52vmin, 75vw); height: .75vmin;
+}
+#phase-timer {
+  font-size: calc(5.5vmin * var(--countdownSize));
+  font-variant-numeric: tabular-nums;
+}
+#esc-hint { font-size: 1.4vmin; color: inherit; opacity: .22; }
+
+#ring-marker { fill: currentColor; stroke: var(--background); stroke-width: 3; }
+#progress-bar { min-width: 0; }

@@ -1,116 +1,57 @@
 # Escola Sabatina Timer
 
-Timer visual para Escola Sabatina com relógio analógico e arcos coloridos representando as etapas do programa. Projetado para uso em igrejas com tela de projeção.
+Aplicativo para Windows com um painel para o operador e uma tela de projeção em tela cheia. O programa divide o tempo entre as etapas da Escola Sabatina e mostra o andamento de cada uma.
 
-![Electron](https://img.shields.io/badge/Electron-36-47848F?logo=electron&logoColor=white)
-![Platform](https://img.shields.io/badge/Platform-Windows-0078D4?logo=windows&logoColor=white)
-![License](https://img.shields.io/badge/License-MIT-green)
+## Como usar
 
-## Funcionalidades
+1. Abra o executável portátil e selecione o monitor do projetor.
+2. Clique na cor, no nome ou nos minutos de cada etapa para personalizar o programa. Use as setas para reordenar as etapas antes de iniciar.
+3. Clique em **Personalizar apresentação**. Confira o resultado na prévia e clique em **Aplicar**. Para descartar as alterações, use **Cancelar** ou Esc.
+4. Clique em **Projetar neste monitor**. Escolha uma hora final para hoje ou deixe o programa calcular o término pela soma das durações.
+5. Clique em **Iniciar**. Use o painel para ajustar o tempo, pausar, retomar ou reiniciar. A pausa congela o tempo restante e adia o término pela duração da pausa.
 
-- **Relógio analógico SVG** com ponteiro animado e arcos coloridos por etapa
-- **Tela de projeção** (fullscreen, frameless, always-on-top) em monitor secundário
-- **Painel de controle** no monitor principal para o operador
-- **Etapas configuráveis** — adicionar, remover, reordenar e editar nome/duração
-- **Transição suave** — ajustes de tempo interpolam o ponteiro suavemente (10s com easing)
-- **Cronômetro por etapa** — countdown da etapa atual na tela de projeção
-- **Fade suave** no cronômetro ao ajustar tempo durante execução
-- **Validação inteligente** — etapas concluídas ficam travadas, redistribuição só nas restantes
-- **Persistência** — configurações de etapas, hora final e opções salvas no localStorage
-- **Som ao concluir** — acorde C-E-G via Web Audio API (opcional)
-- **Atalhos de teclado** — Espaço (iniciar/pausar), ←/→ (±5 min)
-- **Seleção de monitor** — escolha onde projetar a tela de exibição
-- **Preview em miniatura** no painel de controle
+O padrão é de 10 minutos para Confraternização, 30 para Estudo da Lição e 15 para Pastoreiro. A hora salva aparece como referência ao reabrir o aplicativo. Para fixar um horário, edite o campo antes de iniciar. Alterar uma duração volta a calcular o término pela soma dos minutos.
 
-## Capturas de Tela
+## Personalizar apresentação
 
-<img width="585" height="946" alt="image" src="https://github.com/user-attachments/assets/19a3faf1-a176-4e33-99ae-ad2d6263c82c" />
+- **Analógico** mostra o ponteiro e os arcos coloridos.
+- **Digital** destaca o tempo total restante em números grandes.
+- **Anel com tempo total** combina os arcos, o marcador de progresso e os números.
+- Use os fundos Noite, Bosque, Ameixa ou Marfim, ou escolha outra cor. O texto se adapta ao contraste.
+- Edite o título, o logotipo visível e a barra de progresso. Ajuste separadamente o tamanho do título, do relógio, da etapa e do cronômetro entre 60% e 140%.
+- O cronômetro inferior indica quanto falta para terminar a etapa atual. Sua visibilidade e o som de conclusão ficam no painel principal.
+- A prévia usa dados de exemplo. Aplicar o visual durante uma sessão preserva o tempo e a pausa. Para recuperar o visual original, clique em **Restaurar padrão** e em **Aplicar**.
 
-<img width="1920" height="1080" alt="image" src="https://github.com/user-attachments/assets/3feaf648-2794-4216-9a03-fc5fc33faf1c" />
+As preferências são locais. As fontes Inter e Poppins acompanham o aplicativo e funcionam sem internet.
 
+## Atalhos
 
+| Tecla | Ação |
+| --- | --- |
+| Espaço | Iniciar, pausar ou retomar |
+| ← / → | Remover ou adicionar 5 minutos |
+| Esc | Fechar a personalização ou a projeção |
 
-## Instalação e Uso
+Os atalhos de tempo ficam suspensos ao editar campos ou personalizar a apresentação.
 
-### Executável (Windows)
+## Desenvolvimento
 
-Baixe o `EscolaSabatinaTimer.exe` da [página de releases](../../releases) e execute diretamente — não requer instalação.
-
-![Uploading image.png…]()
-
-
-### Desenvolvimento
+Use Node.js 24 com npm no Windows.
 
 ```bash
-# Clone o repositório
-git clone https://github.com/SEU-USUARIO/escola-sabatina-timer.git
-cd escola-sabatina-timer/app
-
-# Instale as dependências
-npm install
-
-# Execute em modo desenvolvimento
+git clone https://github.com/AlissonCpx/EscolaSabatinaTimer.git
+cd EscolaSabatinaTimer/app
+npm ci
+npm test
+npm run test:electron
 npm start
-
-# Gere o executável portable
 npm run build
 ```
 
-O executável será gerado em `app/dist/EscolaSabatinaTimer.exe`.
+O executável portátil é gerado em `app/dist/EscolaSabatinaTimer.exe`. O fluxo em `.github/workflows/tests.yml` executa as duas suítes em Windows a cada push e pull request.
 
-## Como Usar
-
-1. **Abrir o programa** — o painel de controle aparece no monitor principal
-2. **Selecionar monitor** — escolha o projetor na lista de monitores e clique "Abrir Display"
-3. **Configurar etapas** — ajuste nomes, durações e cores das etapas conforme necessário
-4. **Definir hora final** — insira o horário de término (ex: 10:00)
-5. **Iniciar** — clique "Iniciar" ou pressione Espaço
-6. **Ajustar durante execução** — use os botões ±5min/±1min ou altere a hora final diretamente
-7. **Pausar/Retomar** — clique "Pausar" ou pressione Espaço
-
-### Etapas Padrão
-
-| Etapa | Duração | Cor |
-|-------|---------|-----|
-| Confraternização | 10 min | Dourado |
-| Estudo da Lição | 30 min | Azul |
-| Pastoreiro | 15 min | Verde |
-
-### Atalhos de Teclado
-
-| Tecla | Ação |
-|-------|------|
-| `Espaço` | Iniciar / Pausar |
-| `←` | -5 minutos |
-| `→` | +5 minutos |
-
-## Estrutura do Projeto
-
-```
-app/
-├── main.js          # Processo principal (Electron) — janelas, IPC, estado do timer
-├── preload.js       # Bridge segura entre main e renderer (contextBridge)
-├── control.html     # Painel de controle do operador
-├── display.html     # Tela de projeção (relógio SVG, arcos, countdown)
-├── logo.png         # Ícone da janela
-├── icon.png         # Ícone do aplicativo (256x256)
-├── icon.ico         # Ícone Windows (.ico)
-├── package.json     # Configuração do Electron Builder
-└── dist/            # Output do build (EscolaSabatinaTimer.exe)
-```
-
-## Tecnologias
-
-- **Electron** 36 — framework desktop multi-plataforma
-- **SVG** — relógio analógico com arcos e filtros dinâmicos
-- **Web Audio API** — som de conclusão (sine wave)
-- **localStorage** — persistência de configurações
-- **IPC** (ipcMain/ipcRenderer) — comunicação entre janelas
+Consulte [TECHSPEC.md](TECHSPEC.md) para entender a arquitetura e os testes de projeção.
 
 ## Licença
 
-Este projeto está licenciado sob a licença MIT. Veja o arquivo [LICENSE](LICENSE) para detalhes.
-
----
-
-Desenvolvido por **Alisson Andrade** com assistência do [Devin](https://cli.devin.ai).
+[MIT](LICENSE) · Alisson Andrade

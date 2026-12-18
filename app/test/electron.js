@@ -1,0 +1,114 @@
+const { app, BrowserWindow, ipcMain, session } = require('electron');
+const assert = require('node:assert/strict');
+const path = require('node:path');
+const fs = require('node:fs');
+const os = require('node:os');
+
+const profile = fs.mkdtempSync(path.join(os.tmpdir(), 'sabatina-test-'));
+app.setPath('userData', profile);
+const errors = [];
+let state;
+ipcMain.handle('get-displays', () => []);
+ipcMain.on('timer-command', (_, command) => {
+  if (command.type === 'start') state = command;
+  if (command.type === 'style' && state) state.appearance = command.appearance;
+  if (command.type === 'reset') state = null;
+});
+
+async function page(file) {
+  const win = new BrowserWindow({
+    show: false, width: file === "control" ? 580 : 960, height: file === "control" ? 850 : 540, useContentSize: true,
+    webPreferences: { offscreen: true, preload: path.resolve(__dirname, '../preload.js'), backgroundThrottling: false }
+  });
+  const web = win.webContents;
+  web.on('console-message', (details) => {
+    if (details.level === 'error' && !details.message.includes('ERR_BLOCKED_BY_CLIENT')) errors.push(details.message);
+  });
+  await win.loadFile(path.resolve(__dirname, '..', file + '.html'));
+  const run = code => web.executeJavaScript(code);
+  await run(`
+    window.now = new Date(2026, 0, 1, 9).getTime();
+    Date.now = () => window.now;
+    window.click = selector => document.querySelector(selector).click();
+    window.edit = (selector, value) => {
+      const input = document.querySelector(selector);
+      input.value = value;
+      input.dispatchEvent(new Event('change'));
+    }; void 0;
+  `);
+  return { run, web, win };
+}
+
+async function test() {
+  session.defaultSession.webRequest.onBeforeRequest({ urls: ['https://*/*'] }, (_, done) => done({ cancel: true }));
+  const panel = await page('control');
+  const { run } = panel;
+  const display = await page('display');
+  const failures = [];
+  function check(label, actual, expected) {
+    try { assert.deepEqual(actual, expected); console.log('OK', label); }
+    catch (e) { failures.push(label + ' ' + e.message); }
+  }
+  await run("click('#btn-start'); now += 600000; updatePreview(); click('#btn-pause'); now += 120000");
+  check('Etapa concluída travada', await run("document.querySelector('.phase-minutes-input').disabled"), true);
+  await display.run('now += 720000');
+  display.web.send('timer-command', state);
+  check('Reabertura pausada', await display.run('[isPaused, phaseTimer.textContent]'), [true, '30:00']);
+  await run("click('#btn-pause'); updatePreview()");
+  check('Pausa preserva o saldo', await run('timeRemaining.textContent'), '45:00');
+  await run("click('#btn-reset'); edit('#end-time-input', '09:15')");
+  check('Mínimo por etapa', await run('phases.map(p => p.minutes)'), [1,1,1]);
+  await run("click('#customize'); click('[data-bg=\"#faf5e9\"]'); edit('[name=mode]', 'ring'); document.querySelector('[name=mode]').dispatchEvent(new Event('input',{bubbles:true}))");
+  const capture = async (page, name) => {
+    if (!process.env.SCREENSHOTS) return;
+    await new Promise(resolve => setTimeout(resolve, 800));
+    fs.writeFileSync(path.join(process.env.SCREENSHOTS, name + '.png'), (await page.web.capturePage()).toPNG());
+  };
+  await capture(panel, 'dialog');
+  await run("click('#apply-style'); click('#btn-start'); click('#btn-pause')");
+  display.web.send('timer-command', state);
+  check('Visual salvo na sessão', await display.run('[document.body.dataset.mode,document.body.style.backgroundColor,isPaused]'), ['ring','rgb(250, 245, 233)',true]);
+  await capture(display, 'ring');
+  await capture(panel, 'panel');
+  const reopened = await page('control');
+  check('Preferências após reabrir', await reopened.run('[appearance.mode, appearance.background]'), ['ring', '#faf5e9']);
+  await run("click('#customize'); click('#restore-style'); designer.close()");
+  check('Cancelar mantém o visual', await run('appearance.mode'), 'ring');
+  await run("click('#customize'); click('#restore-style'); click('#apply-style')");
+  check('Restaurar o padrão', await run('appearance.mode'), 'analog');
+  await run("click('#btn-reset'); click('#btn-reset-phases'); click('#btn-start'); now += 660000; updatePreview(); adjustEndTime(-5); adjustEndTime(10)");
+  check('Ajustes sucessivos e etapa concluída', await run('[getTotalMinutes(), phases[0].minutes, timeRemaining.textContent]'), [60, 10, '49:00']);
+  await run("click('#btn-pause'); now += 60000; adjustEndTime(5)");
+  check('Ajuste pausado', await run('[statusText.textContent, timeRemaining.textContent]'), ['Pausado', '54:00']);
+  display.web.send('timer-command', state);
+  check('Painel e projeção sincronizados', await display.run('[phaseLabel.textContent,phases.map(p => p.minutes)]'), await run('[previewPhaseLabel.textContent,phases.map(p => p.minutes)]'));
+  for (const mode of ['analog', 'digital', 'ring']) {
+    display.web.send('timer-command', {type:'style', appearance: {mode, titleSize:140, clockSize:140, phaseSize:140, countdownSize:140}});
+    check('Troca de visual em pausa ' + mode, await display.run('[document.body.dataset.mode,isPaused, digital.textContent]'), [mode,true,'54:00']);
+    for (const [width, height] of [[800,600],[1280,720]]) {
+      display.win.setContentSize(width, height);
+      check(mode + ' sem corte ' + width, await display.run('document.body.scrollHeight <= innerHeight && document.body.scrollWidth <= innerWidth'), true);
+    }
+    await capture(display, mode + '-large');
+  }
+  await run("click('#btn-pause'); now = endTimestamp; updatePreview()");
+  check('Fim libera novo início', await run('[statusText.textContent, btnStart.disabled]'), ['Concluído', false]);
+  await run("click('#btn-start'); updatePreview()");
+  check('Reinício após concluir', await run('[currentPhaseIndex,timeRemaining.textContent]'), [0,'65:00']);
+  await run("click('#btn-reset'); edit('.phase-name-input', 'Nome com '+String.fromCharCode(34)+'aspas'); renderPhases()");
+  check('Nome preservado', await run("document.querySelector('.phase-name-input').value"), 'Nome com "aspas');
+  await run("edit('#end-time-input', '11:00'); now += 15000; click('#btn-start')");
+  check('Hora final escolhida antes de iniciar', await run('endTimestamp === new Date(now).setHours(11,0,0,0)'), true);
+  await run("click('#btn-pause'); now += 120000; edit('#end-time-input','11:05'); click('#btn-pause')");
+  check('Alterar a hora durante a pausa', await run('endTimestamp === new Date(now).setHours(11,5,0,0)'), true);
+  await run("localStorage.setItem('sabatina-appearance','{');localStorage.setItem('sabatina-phases','[null]');localStorage.setItem('sabatina-options','null')");
+  const recovered = await page('control');
+  check('Recuperação de dados inválidos', await recovered.run('[appearance.mode, phases.length, options.showPhaseTimer]'), ['analog',3,true]);
+  check('Erros de renderização', errors, []);
+  assert.equal(failures.length, 0, failures.join('\n'));
+}
+
+app.whenReady().then(test).then(() => app.exit(0), error => {
+  console.error(error);
+  app.exit(1);
+});
