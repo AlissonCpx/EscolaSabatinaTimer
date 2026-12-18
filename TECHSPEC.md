@@ -33,6 +33,12 @@ O canal timer-command transporta três tipos de mensagem.
 
 Ao carregar o display, did-finish-load envia o último estado disponível. A projeção evita repetir o som ao abrir uma sessão já encerrada. A prévia é uma instância de display.html em iframe que recebe uma amostra pausada do formulário por postMessage e nunca toca o som.
 
+## Pedido de silêncio
+
+quiet.js é carregado nos dois renderizadores. O painel publica o modo (hidden, active ou thanks), nível de 0 a 10 e validade do agradecimento pelo canal quiet-state. O processo principal mantém esse estado separado do relógio e o reenvia ao abrir a projeção. O canal quiet-key encaminha os atalhos da projeção para o painel. Nenhum atalho é registrado no sistema operacional. A chave sabatina-quiet-key contém a combinação preferida.
+
+A animação em quiet.css usa barras com períodos diferentes e respeita a preferência de movimento reduzido. O indicador não lê áudio. ResizeObserver verifica se a etapa ocupa o canto inferior e pode transferir o aviso para cima.
+
 ## Persistência
 
 As chaves sabatina-phases, sabatina-options, sabatina-end-time, sabatina-selected-monitor e sabatina-appearance usam localStorage. O leitor de etapas aceita o campo legado weight. Preferências inválidas voltam aos padrões. A sessão em andamento permanece em memória até fechar o aplicativo.

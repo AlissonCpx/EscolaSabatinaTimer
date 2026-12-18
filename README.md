@@ -5,14 +5,25 @@ Aplicativo para Windows com um painel para o operador e uma tela de projeção e
 ## Como usar
 
 1. Abra o executável portátil e selecione o monitor do projetor.
-2. Clique na cor, no nome ou nos minutos de cada etapa para personalizar o programa. Use as setas para reordenar as etapas antes de iniciar.
-3. Clique em **Personalizar apresentação**. Confira o resultado na prévia e clique em **Aplicar**. Para descartar as alterações, use **Cancelar** ou Esc.
-4. Clique em **Projetar neste monitor**. Escolha uma hora final para hoje ou deixe o programa calcular o término pela soma das durações.
+2. Clique na cor, no nome ou nos minutos de cada etapa para personalizar o programa. Clique em **Editar** para desativar, remover ou reordenar as etapas. Clique em **Pronto** para voltar aos minutos.
+3. Clique em **Aparência**. Confira o resultado na prévia e clique em **Aplicar**. Para descartar as alterações, use **Cancelar** ou Esc.
+4. Clique em **Projetar**. Escolha uma hora final para hoje ou deixe o programa calcular o término pela soma das durações.
 5. Clique em **Iniciar**. Use o painel para ajustar o tempo, pausar, retomar ou reiniciar. A pausa congela o tempo restante e adia o término pela duração da pausa.
 
-O padrão é de 10 minutos para Confraternização, 30 para Estudo da Lição e 15 para Pastoreiro. A hora salva aparece como referência ao reabrir o aplicativo. Para fixar um horário, edite o campo antes de iniciar. Alterar uma duração volta a calcular o término pela soma dos minutos.
+O padrão é de 10 minutos para Confraternização, 30 para Estudo da Lição e 15 para Pastoreiro. O campo Término mostra a previsão para uma sessão iniciada agora. Para fixar um horário, edite o campo antes de iniciar. Alterar uma duração volta a calcular o término pela soma dos minutos.
 
-## Personalizar apresentação
+## Pedido de silêncio
+
+1. Clique em **Projetar**. O aviso funciona até mesmo antes de iniciar o relógio.
+2. Clique em **Mostrar aviso** ou pressione **Ctrl + Y**. O canto da projeção mostra barras animadas e a frase “Um pouco de silêncio, por favor”.
+3. Conforme a igreja se aquieta, pressione **−**. Se precisar subir o nível, use **+**. Também há dois botões ao lado das barras no painel.
+4. Ao chegar a zero, a mensagem “Obrigado pelo silêncio!” aparece por cinco segundos e desaparece suavemente. O botão **Agradecer** faz isso de imediato. Para retirar sem agradecer, clique em **Ocultar aviso**.
+
+A simulação tem dez níveis e não usa microfone. As barras do painel permitem preparar o nível antes de exibir o aviso. Sem a projeção aberta, o efeito fica apenas no painel.
+
+Para mudar o atalho, clique em **Ctrl + Y** ao lado de Pedido de silêncio, pressione a combinação desejada e clique em **Salvar**. Use Ctrl ou Alt e uma letra, com Shift se desejar. A preferência fica salva no computador. O atalho funciona enquanto o painel ou a projeção tem foco. Ao editar um campo, clique fora dele antes de usar o atalho.
+
+## Aparência
 
 - **Analógico** mostra o ponteiro e os arcos coloridos.
 - **Digital** destaca o tempo total restante em números grandes.
@@ -30,6 +41,8 @@ As preferências são locais. As fontes Inter e Poppins acompanham o aplicativo 
 | --- | --- |
 | Espaço | Iniciar, pausar ou retomar |
 | ← / → | Remover ou adicionar 5 minutos |
+| Ctrl + Y | Mostrar ou ocultar o pedido de silêncio |
+| − / + | Ajustar o nível do aviso visível |
 | Esc | Fechar a personalização ou a projeção |
 
 Os atalhos de tempo ficam suspensos ao editar campos ou personalizar a apresentação.

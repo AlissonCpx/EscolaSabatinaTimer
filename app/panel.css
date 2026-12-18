@@ -1,0 +1,159 @@
+* {box-sizing:border-box;margin:0}
+:root {color-scheme:dark;--muted:#a9b5ca;--edge:#30394f;--accent:#a7b6ff;--mint:#64e5c2;--panel:#191f30;--pad:clamp(16px,2.2vw,30px)}
+body {background:#101420;color:#f6f8ff;font:15px/1.4 Inter,sans-serif;padding:0 var(--pad) 12px;max-width:1320px;margin:auto}
+button,select,input {font:inherit;color:inherit;border:none;min-width:0}
+button,select,input[type=color],input[type=time] {cursor:pointer}
+button,.monitor,#end-time-input {background:#252d42;border:1px solid #36405a;border-radius:11px;padding:0 15px;min-height:42px;font-weight:560;transition:background .16s,filter .16s}
+button:hover:not(:disabled),.monitor:hover,#end-time-input:hover {filter:brightness(1.2);border-color:#7688b4}
+button:active:not(:disabled) {transform:translateY(1px)}
+button:disabled {opacity:.48;cursor:default}
+button:focus-visible,input:focus-visible,select:focus-visible {outline:3px solid #9cbdff;outline-offset:2px}
+.top,h1,h2,.project,.monitor,.line,button,.timing label,.adjust,.switches,.switches label,.tips,.actions,.level-control {display:flex;align-items:center;gap:10px}
+.top,.line,.switches {justify-content:space-between}
+button,.tips {justify-content:center}
+[hidden] {display:none!important}
+.icon {width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.top {padding:22px 0}
+h1 {font:600 22px Poppins;letter-spacing:-.7px;white-space:nowrap}
+h2 {font-size:19px;font-weight:620;letter-spacing:-.45px}
+h2 .icon {color:var(--accent);width:23px;height:23px}
+.monitor {background:#191f30;padding-right:9px;color:var(--muted)}
+#monitor-select {background:var(--panel);max-width:205px;font-size:14px;color:white}
+#btn-open-display,.save {background:var(--accent);color:#121831;border-color:transparent;font-weight:680}
+#btn-close-display {color:var(--mint);border-color:#35665e;background:#183536}
+main {display:grid;grid-template-columns:1fr 1.08fr;gap:20px}
+section {min-width:0;background:var(--panel);border:1px solid var(--edge);border-radius:22px;overflow:hidden;box-shadow:0 7px 24px #080b141c}
+.timer,.right {display:flex;flex-direction:column;min-width:0}
+.right {gap:18px}
+.landscape {position:relative;isolation:isolate;flex:1;display:flex;flex-direction:column;justify-content:space-between;padding:22px var(--pad) 12px;background:radial-gradient(ellipse at 55% 108%,#ca968c 0%,#685e94 31%,#333c6a 60%,#1c2643 89%)}
+.landscape:before,.landscape:after {content:"";position:absolute;inset:0;z-index:-1;pointer-events:none}
+.landscape:before {background:url("hills.svg") center bottom/100% 100% no-repeat}
+.landscape:after {background:linear-gradient(transparent 80%,var(--panel))}
+#status-text {font-size:13px;background:#10182b7a;color:#d9def0;padding:6px 11px;border:1px solid #ffffff20;border-radius:20px}
+#status-text:before {content:"";display:inline-block;width:7px;height:7px;margin:0 7px 1px 0;border-radius:50%;background:currentColor}
+#status-text.running,#status-text.concluded {color:var(--mint)}
+#status-text.paused {color:#ffcf76}
+#dial {position:relative;width:min(100%,clamp(242px,41vh,375px));margin:auto;container-type:inline-size}
+#dial svg {display:block;width:100%}
+.preview-arc {stroke-width:13;fill:none;stroke-linecap:round}
+.preview-arc.completed {opacity:.25}
+.preview-arc.active {stroke-width:19}
+#readout {position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2cqw}
+#time-label {font-size:4.5cqw;font-weight:500;color:#d3daed}
+#time-remaining {font-size:19cqw;font-weight:630;line-height:1.1;letter-spacing:-.065em;font-variant-numeric:tabular-nums}
+#time-remaining.long {font-size:14cqw}
+#preview-phase-label {font-size:5cqw;max-width:69%;text-overflow:ellipsis;overflow:hidden;white-space:nowrap;font-weight:600;color:#d3daed}
+.timer-buttons,#phases-section,#quiet {padding:22px var(--pad)}
+.timer-buttons {padding-top:8px}
+.actions button {flex:1;min-height:47px;font-size:16px}
+#btn-start,#btn-pause {background:var(--mint);color:#082820;font-weight:700;flex:1.65;border:0}
+#btn-start:disabled,#btn-pause:disabled {display:none}
+#btn-pause {background:#ffcf80}
+#btn-pause.resume {background:var(--mint)}
+.play,.pause {fill:currentColor}
+.timing {margin:19px 0;justify-content:flex-start}
+.timing label,.switches {color:#d6dcef;font-size:14px}
+.timing label svg {color:#a6b3cb}
+#end-time-input {width:110px;padding:0 9px;font-size:16px}
+.adjust {margin-left:auto;gap:6px}
+.adjust button {padding:0 11px;font-size:14px}
+.switches {border-top:1px solid var(--edge);padding-top:18px;gap:8px;flex-wrap:wrap}
+.switches label {cursor:pointer}
+.option-checkbox {min-height:22px;width:38px;padding:3px;background:#4b556d;border-radius:20px;font-size:0;border:0;display:block}
+.option-checkbox:before {content:"";display:block;width:16px;height:16px;background:#fafbff;border-radius:100%;transition:transform .2s}
+.option-checkbox.checked {background:var(--mint)}
+.option-checkbox.checked:before {transform:translateX(16px);background:#123730}
+#phases-section {display:flex;flex:1;flex-direction:column}
+#phases-list {margin:10px 0;max-height:36vh;overflow:auto;scrollbar-width:thin;flex:1}
+#total {font:500 13px Inter;letter-spacing:0;color:#c4ceff;background:#2b3453;padding:5px 9px;border-radius:8px}
+#edit,#btn-reset-phases,#btn-add-phase,#shortcut,#default-key {padding:0 3px;color:var(--accent);font-size:14px;background:transparent;border-color:transparent;min-height:34px}
+#edit .icon {width:16px}
+#btn-reset-phases {font-size:13px;color:var(--muted)}
+.phase-row,.phase-weight-group,.phase-order-btns {display:flex;align-items:center;gap:10px}
+.phase-row {min-height:clamp(55px,8vh,75px);border-bottom:1px solid var(--edge);padding:6px 2px}
+.phase-row.disabled {opacity:.6}
+.phase-row.current .phase-name-input {color:var(--mint)}
+.phase-color-dot {padding:0;width:17px;height:17px;border-radius:50%;overflow:hidden;background:none;flex:none}
+.phase-color-dot::-webkit-color-swatch-wrapper {padding:0}
+.phase-color-dot::-webkit-color-swatch {border:none;border-radius:50%}
+.phase-row input:not([type=color]) {background:transparent;padding:7px 3px;font-weight:530}
+.phase-name-input {flex:1;font-size:16px;text-overflow:ellipsis}
+.phase-row input:focus {outline-offset:-2px;border-radius:6px}
+.phase-weight-group {gap:2px;border:1px solid var(--edge);border-radius:10px;background:#121828;padding:3px}
+.phase-row button {padding:0;width:32px;min-height:32px;border:0;border-radius:7px;font-size:19px}
+.phase-minutes-input {width:36px;text-align:right;font-size:16px}
+.unit {color:var(--muted);font-size:13px;margin-right:6px}
+.phase-order-btns {gap:4px}
+.phase-toggle {color:var(--mint);box-shadow:inset 0 0 0 1px #536482}
+.phase-remove-btn {color:#ffabae}
+#phases-section:not(.editing) :is(.phase-toggle,.phase-remove-btn,.phase-order-btns,#btn-reset-phases) {display:none}
+.editing .phase-row {flex-wrap:wrap;gap:6px}
+.editing .phase-name-input {min-width:115px}
+.editing .phase-weight-group {display:none}
+#quiet {background:linear-gradient(115deg,#192638,var(--panel) 80%)}
+#quiet h2 .icon {color:var(--mint)}
+#quiet-hint,#keys p {color:var(--muted);font-size:14px;margin:6px 0 0}
+#shortcut {padding:0 9px;background:#252e43;color:#d4dcf3;gap:7px;border-color:#3b4760}
+#shortcut .edit {width:13px}
+.level-control {gap:18px;margin:17px 0}
+.level-control button {font-size:24px;width:45px;min-height:44px}
+#toggle-quiet {color:#9df4df;background:#203d42;border-color:#32615f}
+#quiet .actions button {min-height:43px;font-size:15px}
+#keys {margin:auto;max-width:min(460px,96vw);padding:24px;color:white;background:var(--panel);border:1px solid #45516a;border-radius:18px}
+#keys::backdrop {background:#060a14c2}
+#combination {display:block;padding:20px;font-size:24px;text-align:center;color:var(--mint);border:1px dashed #62708c;margin-top:18px;border-radius:12px}
+#keys #key-error {color:#ffbc96;margin-bottom:18px}
+#default-key {margin-right:auto}
+#feedback {position:fixed;bottom:20px;left:50%;transform:translate(-50%,10px);background:#eef2ff;color:#121928;box-shadow:0 8px 40px #070a13b0;padding:12px 20px;border-radius:12px;pointer-events:none;opacity:0;transition:.2s;z-index:2}
+#feedback.show {opacity:1;transform:translate(-50%,0)}
+.tips {gap:30px;color:var(--muted);font-size:13px;margin-top:20px}
+kbd {padding:3px 6px;background:#1c2335;border:1px solid var(--edge);border-radius:6px;color:#dfe6ff;font:500 12px Inter}
+@media(max-height:750px),(max-width:1000px){
+  :root{--pad:15px}
+  .top {padding:12px 0}
+  .landscape,#phases-section,#quiet {padding-block:13px}
+  .timing,.level-control {margin-block:11px}
+  .switches {padding-top:12px}
+  .timer-buttons {padding-bottom:14px}
+  .right,main {gap:12px}
+  #phases-list {margin-block:4px}
+  .tips {margin-top:12px}
+  #dial {width:min(100%,clamp(200px,39vh,285px))}
+  #monitor-select {max-width:153px}
+  .adjust button {padding:0 7px}
+  .timing {gap:6px}
+  .timing .icon {display:none}
+}
+@media(max-width:890px){
+  .top {flex-wrap:wrap}
+  .project {flex-wrap:wrap;gap:6px}
+  #shortcut .icon,.project button .icon {display:none}
+  .phase-row {gap:5px}
+  .phase-name-input {font-size:14px}
+  .adjust button {font-size:13px}
+  .switches {font-size:13px}
+  .switches label {gap:5px}
+  #end-time-input {width:96px;font-size:14px}
+  h2 {font-size:17px}
+  .actions button {padding-inline:8px}
+}
+@media(max-width:770px){
+  main {grid-template-columns:1fr}
+  #dial {width:235px}
+  .tips {flex-wrap:wrap;gap:12px}
+  #phases-list {max-height:none}
+  #feedback {width:90%;text-align:center}
+  .timing,.line {flex-wrap:wrap}
+  .project button {padding:0 10px}
+}
+
+#quiet .wave {overflow:hidden}
+#preview-phase-label {filter:brightness(1.42)}
+#dial {margin-block:6px}
+#time-remaining {letter-spacing:-.045em}
+.phase-minutes-input:focus {width:53px}
+@media(min-width:1001px) and (min-height:751px){
+  .top {padding-block:25px}
+  .landscape {padding-bottom:18px}
+  .timer-buttons {padding-bottom:26px}
+}

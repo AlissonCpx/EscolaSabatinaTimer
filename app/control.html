@@ -11,421 +11,104 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Escola Sabatina — Controle</title>
   <link rel="stylesheet" href="fonts.css">
-  <style>
-    * { margin: 0; padding: 0; box-sizing: border-box; }
-
-    body {
-      background: #111827;
-      color: #e0e0e0;
-      font-family: 'Inter', sans-serif;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      padding: 0.6rem;
-      overflow-y: auto;
-      min-height: 100vh;
-    }
-
-    h1 {
-      font-family: 'Poppins', sans-serif;
-      font-size: 1.2rem;
-      font-weight: 600;
-      color: rgba(255,255,255,0.7);
-      margin-bottom: 0.5rem;
-      letter-spacing: 0.05em;
-    }
-
-    .section-label {
-      font-size: 0.6rem;
-      text-transform: uppercase;
-      letter-spacing: 0.12em;
-      color: rgba(255,255,255,0.35);
-      margin-bottom: 0.3rem;
-    }
-
-    /* === Monitor Selector === */
-    #monitor-section {
-      width: 100%; max-width: 500px;
-      margin-bottom: 0.5rem; padding: 0.6rem;
-      background: rgba(74,144,217,0.06);
-      border: 1px solid rgba(74,144,217,0.15);
-      border-radius: 8px;
-    }
-
-    #monitor-select {
-      width: 100%;
-      background: rgba(255,255,255,0.06);
-      border: 1px solid rgba(255,255,255,0.12);
-      border-radius: 5px; color: #e0e0e0;
-      font-size: 0.8rem; font-family: 'Inter', sans-serif;
-      padding: 0.3rem 0.5rem; outline: none; cursor: pointer;
-      margin-bottom: 0.3rem;
-    }
-    #monitor-select option { background: #1a1f30; }
-    #monitor-info { font-size: 0.65rem; color: rgba(255,255,255,0.3); }
-
-    .monitor-buttons { display: flex; gap: 0.3rem; margin-top: 0.3rem; }
-
-    .btn-monitor {
-      flex: 1; font-family: 'Inter', sans-serif;
-      font-size: 0.7rem; font-weight: 600; padding: 0.3rem;
-      border-radius: 5px; cursor: pointer; transition: all 0.2s;
-      border: none; outline: none;
-    }
-    .btn-open-display {
-      background: rgba(74,144,217,0.15);
-      border: 1px solid rgba(74,144,217,0.3); color: #4A90D9;
-    }
-    .btn-open-display:hover { background: rgba(74,144,217,0.25); }
-    .btn-open-display.active {
-      background: rgba(107,174,117,0.15);
-      border: 1px solid rgba(107,174,117,0.3); color: #6BAE75;
-    }
-    .btn-close-display {
-      background: rgba(232,128,128,0.1);
-      border: 1px solid rgba(232,128,128,0.2); color: #E88080;
-      display: none;
-    }
-    .btn-close-display:hover { background: rgba(232,128,128,0.2); }
-    .btn-close-display.visible { display: block; }
-
-    /* === Preview + Status row === */
-    #top-row {
-      display: flex; align-items: center; gap: 0.8rem;
-      width: 100%; max-width: 500px;
-      margin-bottom: 0.5rem;
-    }
-
-    #preview-section { flex-shrink: 0; }
-    #preview-container { width: 110px; height: 110px; }
-    #preview-svg { width: 100%; height: 100%; }
-
-    .preview-arc {
-      fill: none; stroke-width: 18; stroke-linecap: round;
-      opacity: 0.15; transition: opacity 0.8s ease, stroke-width 0.8s ease;
-    }
-    .preview-arc.active { opacity: 0.95; stroke-width: 20; }
-    .preview-arc.completed { opacity: 0.06; }
-    .preview-ring { fill: none; stroke: rgba(255,255,255,0.03); stroke-width: 20; }
-    .preview-inner-ring { fill: none; stroke: rgba(255,255,255,0.04); stroke-width: 1; }
-    #preview-hand-line { stroke: rgba(255,255,255,0.85); stroke-width: 2.5; stroke-linecap: round; }
-    #preview-hand-dot { fill: rgba(255,255,255,0.8); }
-    .preview-center { fill: #111827; stroke: rgba(255,255,255,0.06); stroke-width: 1.5; }
-    .preview-center-dot { fill: rgba(255,255,255,0.8); }
-
-    #preview-phase-label {
-      text-align: center; font-family: 'Poppins', sans-serif;
-      font-size: 0.7rem; font-weight: 600;
-      margin-top: 0.1rem; min-height: 0.9rem;
-      transition: color 0.6s ease;
-    }
-
-    #status-section {
-      flex: 1; text-align: center;
-      padding: 0.4rem 0.6rem; background: rgba(255,255,255,0.04);
-      border-radius: 8px;
-    }
-    #status-text { font-size: 0.75rem; color: rgba(255,255,255,0.5); }
-    #status-text.running { color: #6BAE75; }
-    #status-text.paused { color: #F5C842; }
-    #status-text.concluded { color: #F5C842; }
-    #time-remaining {
-      font-size: 1.3rem; font-weight: 600;
-      color: rgba(255,255,255,0.8); margin-top: 0.1rem;
-    }
-
-    /* === Phases Config === */
-    #phases-section {
-      width: 100%; max-width: 500px;
-      margin-bottom: 0.4rem; padding: 0.6rem;
-      background: rgba(255,255,255,0.02);
-      border: 1px solid rgba(255,255,255,0.06);
-      border-radius: 8px;
-    }
-
-    .phases-header {
-      display: flex; align-items: center; justify-content: space-between;
-      margin-bottom: 0.4rem; gap: 0.3rem;
-    }
-
-    .phases-header-btns {
-      display: flex; gap: 0.3rem;
-    }
-
-    .btn-add-phase {
-      background: rgba(74,144,217,0.1);
-      border: 1px solid rgba(74,144,217,0.2);
-      color: #4A90D9; font-size: 0.65rem; font-weight: 600;
-      padding: 0.2rem 0.5rem; border-radius: 4px;
-      cursor: pointer; font-family: 'Inter', sans-serif;
-      transition: all 0.2s;
-    }
-    .btn-add-phase:hover { background: rgba(74,144,217,0.2); }
-
-    .btn-reset-phases {
-      background: rgba(232,128,128,0.08);
-      border: 1px solid rgba(232,128,128,0.15);
-      color: rgba(232,128,128,0.6); font-size: 0.6rem; font-weight: 600;
-      padding: 0.2rem 0.5rem; border-radius: 4px;
-      cursor: pointer; font-family: 'Inter', sans-serif;
-      transition: all 0.2s;
-    }
-    .btn-reset-phases:hover { background: rgba(232,128,128,0.15); color: #E88080; }
-
-    .phase-row {
-      display: flex; align-items: center; gap: 0.3rem;
-      margin-bottom: 0.3rem; padding: 0.35rem 0.4rem;
-      background: rgba(255,255,255,0.02);
-      border-radius: 5px; border: 1px solid rgba(255,255,255,0.04);
-      transition: opacity 0.3s;
-    }
-    .phase-row:last-child { margin-bottom: 0; }
-    button:disabled, .phase-row input:disabled { opacity: 0.5; cursor: not-allowed; }
-    .phase-row.disabled { opacity: 0.3; }
-
-    .phase-color-dot {
-      width: 22px; height: 24px; padding: 0; background: transparent; border: none; cursor: pointer;
-      flex-shrink: 0;
-    }
-
-    .phase-toggle {
-      width: 14px; height: 14px; border-radius: 3px;
-      border: 1.5px solid rgba(255,255,255,0.2);
-      background: transparent; cursor: pointer;
-      flex-shrink: 0; display: flex; align-items: center;
-      justify-content: center; transition: all 0.2s;
-      font-size: 0.55rem; color: transparent; padding: 0;
-    }
-    .phase-toggle.checked {
-      background: rgba(107,174,117,0.3);
-      border-color: #6BAE75; color: #6BAE75;
-    }
-
-    .option-row {
-      display: flex; align-items: center; gap: 0.5rem;
-      margin-bottom: 0.3rem;
-    }
-    .option-row:last-child { margin-bottom: 0; }
-
-    .option-checkbox {
-      width: 14px; height: 14px; border-radius: 3px;
-      border: 1.5px solid rgba(255,255,255,0.2);
-      background: transparent; cursor: pointer;
-      flex-shrink: 0; display: flex; align-items: center;
-      justify-content: center; transition: all 0.2s;
-      font-size: 0.55rem; color: transparent; padding: 0;
-    }
-    .option-checkbox.checked {
-      background: rgba(107,174,117,0.3);
-      border-color: #6BAE75; color: #6BAE75;
-    }
-
-    .option-label {
-      font-size: 0.7rem; color: rgba(255,255,255,0.5);
-      cursor: pointer; user-select: none;
-    }
-
-    .phase-name-input {
-      background: transparent; border: none;
-      color: #e0e0e0; font-size: 0.75rem;
-      font-family: 'Inter', sans-serif; font-weight: 500;
-      flex: 1; min-width: 0; outline: none;
-      border-bottom: 1px solid transparent;
-      transition: border-color 0.2s;
-    }
-    .phase-name-input:focus { border-bottom-color: rgba(255,255,255,0.2); }
-
-    .phase-weight-group {
-      display: flex; align-items: center; gap: 0.2rem;
-      flex-shrink: 0;
-    }
-
-    .phase-weight-btn {
-      width: 18px; height: 18px; border-radius: 3px;
-      border: 1px solid rgba(255,255,255,0.1);
-      background: rgba(255,255,255,0.04);
-      color: rgba(255,255,255,0.6); font-size: 0.7rem;
-      cursor: pointer; display: flex; align-items: center;
-      justify-content: center; transition: all 0.2s;
-      padding: 0; font-family: 'Inter', sans-serif;
-    }
-    .phase-weight-btn:hover { background: rgba(255,255,255,0.1); color: #fff; }
-
-    .phase-minutes-input {
-      background: rgba(255,255,255,0.04);
-      border: 1px solid rgba(255,255,255,0.08);
-      border-radius: 3px; color: rgba(255,255,255,0.8);
-      font-size: 0.75rem; font-weight: 600;
-      font-family: 'Inter', sans-serif;
-      width: 32px; text-align: center;
-      padding: 0.1rem; outline: none;
-      transition: border-color 0.2s;
-    }
-    .phase-minutes-input:focus {
-      border-color: rgba(74,144,217,0.5);
-      background: rgba(255,255,255,0.08);
-    }
-
-    .phase-pct {
-      font-size: 0.55rem; color: rgba(255,255,255,0.25);
-      min-width: 28px; text-align: right;
-    }
-
-    .phase-order-btns {
-      display: flex; flex-direction: column; gap: 1px;
-    }
-
-    .phase-order-btn {
-      width: 14px; height: 10px; border-radius: 2px;
-      border: 1px solid rgba(255,255,255,0.08);
-      background: rgba(255,255,255,0.03);
-      color: rgba(255,255,255,0.4); font-size: 0.5rem;
-      cursor: pointer; display: flex; align-items: center;
-      justify-content: center; padding: 0;
-      font-family: 'Inter', sans-serif; line-height: 1;
-      transition: all 0.2s;
-    }
-    .phase-order-btn:hover { background: rgba(255,255,255,0.1); color: #fff; }
-
-    .phase-remove-btn {
-      width: 14px; height: 14px; border-radius: 3px;
-      border: 1px solid rgba(232,128,128,0.15);
-      background: rgba(232,128,128,0.05);
-      color: rgba(232,128,128,0.5); font-size: 0.6rem;
-      cursor: pointer; display: flex; align-items: center;
-      justify-content: center; padding: 0;
-      font-family: 'Inter', sans-serif;
-      transition: all 0.2s;
-    }
-    .phase-remove-btn:hover { background: rgba(232,128,128,0.2); color: #E88080; }
-
-    /* === Control Panel === */
-    #control-panel {
-      background: rgba(255,255,255,0.03);
-      border: 1px solid rgba(255,255,255,0.08);
-      border-radius: 8px; padding: 0.6rem;
-      width: 100%; max-width: 500px;
-    }
-
-    .panel-row { margin-bottom: 0.4rem; }
-    .panel-row:last-child { margin-bottom: 0; }
-
-    .panel-label {
-      font-size: 0.6rem; text-transform: uppercase;
-      letter-spacing: 0.1em; color: rgba(255,255,255,0.35);
-      margin-bottom: 0.2rem;
-    }
-
-    #end-time-input {
-      background: rgba(255,255,255,0.06);
-      border: 1px solid rgba(255,255,255,0.12);
-      border-radius: 5px; color: #e0e0e0;
-      font-size: 1rem; font-family: 'Inter', sans-serif;
-      font-weight: 600; padding: 0.25rem 0.5rem;
-      text-align: center; width: 110px; outline: none;
-    }
-    #end-time-input:focus { border-color: #4A90D9; }
-
-    .btn {
-      border: none; border-radius: 5px;
-      font-family: 'Inter', sans-serif; font-weight: 600;
-      cursor: pointer; transition: all 0.2s ease; outline: none;
-    }
-    .btn:active { transform: scale(0.96); }
-
-    .btn-primary {
-      background: #4A90D9; color: #fff;
-      font-size: 0.85rem; padding: 0.4rem 0.8rem; width: 100%;
-    }
-    .btn-primary:hover { background: #5A9FE8; }
-    .btn-primary:disabled { background: rgba(74,144,217,0.3); cursor: not-allowed; }
-
-    .btn-pause {
-      background: rgba(245,200,66,0.15); color: #F5C842;
-      font-size: 0.8rem; padding: 0.35rem 0.6rem; width: 100%;
-      border: 1px solid rgba(245,200,66,0.25);
-    }
-    .btn-pause:hover { background: rgba(245,200,66,0.25); }
-    .btn-pause:disabled { opacity: 0.3; cursor: not-allowed; }
-
-    .btn-reset {
-      background: rgba(255,255,255,0.05); color: rgba(255,255,255,0.5);
-      font-size: 0.7rem; padding: 0.25rem 0.5rem; width: 100%;
-      border: 1px solid rgba(255,255,255,0.08);
-    }
-    .btn-reset:hover { background: rgba(255,255,255,0.1); color: rgba(255,255,255,0.8); }
-
-    .btn-adjust {
-      background: rgba(255,255,255,0.06); color: rgba(255,255,255,0.7);
-      font-size: 0.75rem; padding: 0.25rem 0.3rem; flex: 1;
-      border: 1px solid rgba(255,255,255,0.08);
-    }
-    .btn-adjust:hover { background: rgba(255,255,255,0.12); color: #fff; }
-    .btn-adjust:disabled { opacity: 0.25; cursor: not-allowed; }
-    .btn-adjust.minus { color: #E88080; border-color: rgba(232,128,128,0.15); }
-    .btn-adjust.minus:hover { background: rgba(232,128,128,0.12); }
-    .btn-adjust.plus { color: #6BAE75; border-color: rgba(107,174,117,0.15); }
-    .btn-adjust.plus:hover { background: rgba(107,174,117,0.12); }
-
-    .adjust-row { display: flex; gap: 0.25rem; }
-
-    #feedback {
-      position: fixed; bottom: 0.6rem; right: 0.6rem;
-      background: rgba(107,174,117,0.15);
-      border: 1px solid rgba(107,174,117,0.3);
-      color: #6BAE75; padding: 0.3rem 0.6rem;
-      border-radius: 5px; font-size: 0.7rem; font-weight: 500;
-      opacity: 0; transition: opacity 0.3s ease; pointer-events: none;
-    }
-    #feedback.show { opacity: 1; }
-
-    /* Custom tooltips */
-    [data-tooltip] {
-      position: relative;
-    }
-    [data-tooltip]:hover::after {
-      content: attr(data-tooltip);
-      position: absolute;
-      bottom: calc(100% + 6px);
-      left: 50%;
-      transform: translateX(-50%);
-      background: rgba(20, 25, 40, 0.95);
-      border: 1px solid rgba(255,255,255,0.1);
-      color: rgba(255,255,255,0.8);
-      font-size: 0.6rem;
-      font-weight: 400;
-      padding: 0.3rem 0.5rem;
-      border-radius: 4px;
-      white-space: nowrap;
-      max-width: 200px;
-      overflow: hidden;
-      text-overflow: ellipsis;
-      z-index: 100;
-      pointer-events: none;
-      animation: tooltip-fade 0.15s ease;
-    }
-    @keyframes tooltip-fade {
-      from { opacity: 0; transform: translateX(-50%) translateY(3px); }
-      to { opacity: 1; transform: translateX(-50%) translateY(0); }
-    }
-
-    .kbd-hint {
-      font-size: 0.55rem; color: rgba(255,255,255,0.2);
-      margin-top: 0.3rem; text-align: center;
-    }
-    kbd {
-      background: rgba(255,255,255,0.08);
-      border: 1px solid rgba(255,255,255,0.12);
-      border-radius: 2px; padding: 0.05rem 0.2rem;
-      font-family: 'Inter', sans-serif; font-size: 0.5rem;
-    }
-  </style>
   <link rel="stylesheet" href="designer.css">
+  <link rel="stylesheet" href="panel.css">
+  <link rel="stylesheet" href="quiet.css">
 </head>
 <body>
-  <h1>Escola Sabatina</h1>
-
-  <button id="customize">Personalizar apresentação</button>
+  <header class="top">
+    <h1><svg viewBox="0 0 40 40" width="41" height="41" aria-hidden="true"><path d="M4 16q8-1 16 6 8-7 16-6v13q-9 0-16 6-7-6-16-6Z" fill="#8d9aff"/><path d="M20 22v13M4 22q8-1 16 6 8-7 16-6" fill="none" stroke="#101521" stroke-width="2"/><path d="M13 16a7 7 0 0 1 14 0q-4 1-7 4-3-3-7-4" fill="#fed083"/><path d="M20 2v3M9 6l2 2m20-2-2 2" stroke="#fed083" stroke-width="2.5" stroke-linecap="round"/></svg>Escola Sabatina</h1>
+    <div class="project">
+      <button id="customize"><svg class="icon palette" aria-hidden="true" viewBox="0 0 24 24"><path d="M12 22a10 10 0 1 1 10-10c0 5-4 4-7 4s2 6-3 6ZM7 11h.1M10 7h.1M15 7h.1M18 11h.1"/></svg> Aparência</button>
+      <label class="monitor"><svg class="icon screen" aria-hidden="true" viewBox="0 0 24 24"><path d="M3 4h18v13H3zM12 17v4M7 21h10"/></svg><select id="monitor-select" aria-label="Tela do projetor"></select></label>
+      <button id="btn-open-display"><svg class="icon cast" aria-hidden="true" viewBox="0 0 24 24"><path d="M3 9V4h18v16h-5M3 12a8 8 0 0 1 8 8M3 16a4 4 0 0 1 4 4M3 20h.1"/></svg> Projetar</button>
+      <button id="btn-close-display" hidden><svg class="icon stop" aria-hidden="true" viewBox="0 0 24 24"><path d="M5 5h14v14H5z"/></svg> Encerrar projeção</button>
+    </div>
+  </header>
+  <main>
+    <section class="timer">
+      <div class="landscape">
+        <div class="line">
+          <h2><svg class="icon timer" aria-hidden="true" viewBox="0 0 24 24"><path d="M12 6a8 8 0 1 1 0 16 8 8 0 1 1 0-16M9 2h6M12 10v4l3 2M18 8l2-2"/></svg> Cronômetro</h2>
+          <span id="status-text">Aguardando início</span>
+        </div>
+        <div id="dial">
+          <svg viewBox="0 0 400 400" aria-hidden="true">
+            <circle cx="200" cy="200" r="188" fill="none" stroke="#bad7ff60" stroke-width="6" stroke-dasharray="1.5 8.344"/>
+            <circle cx="200" cy="200" r="170" stroke="#ffffff18" stroke-width="12" fill="#101931a6"/>
+            <g id="preview-arcs" transform="rotate(-90 200 200)"></g>
+            <g id="preview-hand"><circle cx="200" cy="30" r="10" fill="white" stroke="#172238" stroke-width="4"/></g>
+          </svg>
+          <div id="readout">
+            <small id="time-label">Tempo total</small>
+            <strong id="time-remaining"></strong>
+            <div id="preview-phase-label"></div>
+          </div>
+        </div>
+      </div>
+      <div class="timer-buttons">
+        <div class="actions">
+          <button id="btn-start"><svg class="icon play" aria-hidden="true" viewBox="0 0 24 24"><path d="M6 4v16l14-8z"/></svg> Iniciar</button>
+          <button id="btn-pause" disabled><svg class="icon pause" aria-hidden="true" viewBox="0 0 24 24"><path d="M7 5h3v14H7zM14 5h3v14h-3z"/></svg> Pausar</button>
+          <button id="btn-reset"><svg class="icon reset" aria-hidden="true" viewBox="0 0 24 24"><path d="M3 11a9 9 0 1 1 2 7M3 4v7h7"/></svg> Reiniciar</button>
+        </div>
+        <div class="line timing">
+          <label for="end-time-input"><svg class="icon clock" aria-hidden="true" viewBox="0 0 24 24"><path d="M12 2a10 10 0 1 1 0 20 10 10 0 1 1 0-20M12 6v6l4 2"/></svg> Término</label>
+          <input type="time" id="end-time-input">
+          <div class="adjust">
+            <button class="btn-adjust" data-delta="-5" disabled>−5 min</button>
+            <button class="btn-adjust" data-delta="5" disabled>+5 min</button>
+          </div>
+        </div>
+        <div class="switches">
+          <label><button class="option-checkbox" role="switch" id="chk-phase-timer" aria-label="Exibir tempo da etapa na projeção"></button>Tempo da etapa</label>
+          <label><button class="option-checkbox" role="switch" id="chk-sound" aria-label="Som ao concluir"></button>Som ao concluir</label>
+        </div>
+      </div>
+    </section>
+    <div class="right">
+      <section id="phases-section">
+        <div class="line">
+          <h2><svg class="icon list" aria-hidden="true" viewBox="0 0 24 24"><path d="M9 6h12M9 12h12M9 18h12M3 6h1M3 12h1M3 18h1"/></svg> Etapas <span id="total"></span></h2>
+          <button id="edit" aria-pressed="false"><svg class="icon edit" aria-hidden="true" viewBox="0 0 24 24"><path d="M4 16 17 3l4 4L8 20l-5 1zM14 6l4 4"/></svg> Editar</button>
+        </div>
+        <div id="phases-list"></div>
+        <div class="line">
+          <button id="btn-add-phase">＋ Adicionar etapa</button>
+          <button id="btn-reset-phases">Restaurar padrão</button>
+        </div>
+      </section>
+      <section id="quiet">
+        <div class="line"><h2><svg class="icon waveform" aria-hidden="true" viewBox="0 0 24 24"><path d="M3 10v4M7 6v12M12 2v20M17 7v10M21 10v4"/></svg> Pedido de silêncio</h2>
+          <button id="shortcut" title="Alterar atalho" aria-label="Alterar atalho do pedido de silêncio"><svg class="icon keyboard" aria-hidden="true" viewBox="0 0 24 24"><path d="M2 5h20v14H2zM6 9h.1M10 9h.1M14 9h.1M18 9h.1M6 12h.1M10 12h.1M14 12h.1M18 12h.1M9 15h6"/></svg> <span></span> <svg class="icon edit" aria-hidden="true" viewBox="0 0 24 24"><path d="M4 16 17 3l4 4L8 20l-5 1zM14 6l4 4"/></svg></button>
+        </div>
+        <p id="quiet-hint">Simulação manual, sem usar o microfone.</p>
+        <div class="level-control">
+          <button id="quieter" aria-label="Diminuir o nível" title="Diminuir o nível">−</button>
+          <div class="wave" role="meter" aria-label="Nível simulado" aria-valuemin="0" aria-valuemax="10"></div>
+          <button id="louder" aria-label="Aumentar o nível" title="Aumentar o nível">+</button>
+        </div>
+        <div class="actions">
+          <button id="toggle-quiet"><svg class="icon eye" aria-hidden="true" viewBox="0 0 24 24"><path d="M2 12q10-16 20 0-10 16-20 0M12 9a3 3 0 1 1 0 6 3 3 0 1 1 0-6"/></svg> <span>Mostrar aviso</span></button>
+          <button id="finish-quiet" hidden><svg class="icon check" aria-hidden="true" viewBox="0 0 24 24"><path d="m4 12 5 5L20 6"/></svg> Agradecer</button>
+        </div>
+      </section>
+    </div>
+  </main>
+  <footer class="tips"><span><kbd>Espaço</kbd> Iniciar ou pausar</span><span><kbd>←</kbd> <kbd>→</kbd> Ajustar 5 min</span><span><kbd>−</kbd> <kbd>+</kbd> Nível do aviso</span></footer>
+  <dialog id="keys">
+    <form method="dialog">
+      <h2><svg class="icon keyboard" aria-hidden="true" viewBox="0 0 24 24"><path d="M2 5h20v14H2zM6 9h.1M10 9h.1M14 9h.1M18 9h.1M6 12h.1M10 12h.1M14 12h.1M18 12h.1M9 15h6"/></svg> Atalho do pedido de silêncio</h2>
+      <p>Pressione Ctrl ou Alt e uma letra. Você também pode incluir Shift.</p>
+      <output id="combination"></output>
+      <p id="key-error" role="alert"></p>
+      <div class="line">
+        <button type="button" id="default-key">Usar Ctrl + Y</button>
+        <button value="cancel">Cancelar</button>
+        <button value="save" class="save">Salvar</button>
+      </div>
+    </form>
+  </dialog>
   <dialog id="designer" aria-labelledby="designer-title">
     <form method="dialog">
       <header>
@@ -467,95 +150,12 @@
     </form>
   </dialog>
 
-  <div id="monitor-section">
-    <div class="section-label">Tela do projetor</div>
-    <select id="monitor-select" aria-label="Tela do projetor"></select>
-    <div id="monitor-info">Detectando monitores...</div>
-    <div class="monitor-buttons">
-      <button class="btn-monitor btn-open-display" id="btn-open-display" data-tooltip="Abre a tela de projeção no monitor selecionado">Projetar neste monitor</button>
-      <button class="btn-monitor btn-close-display" id="btn-close-display" data-tooltip="Fecha a tela de projeção">Fechar projeção</button>
-    </div>
-  </div>
-
-  <div id="top-row">
-    <div id="preview-section">
-      <div id="preview-container">
-        <svg id="preview-svg" viewBox="0 0 400 400">
-          <circle class="preview-ring" cx="200" cy="200" r="170" />
-          <circle class="preview-inner-ring" cx="200" cy="200" r="147" />
-          <g id="preview-arcs" transform="rotate(-90 200 200)"></g>
-          <circle class="preview-center" cx="200" cy="200" r="24" />
-          <circle class="preview-center-dot" cx="200" cy="200" r="3.5" />
-          <g id="preview-hand">
-            <line id="preview-hand-line" x1="200" y1="200" x2="200" y2="48" />
-            <circle id="preview-hand-dot" cx="200" cy="48" r="3" />
-          </g>
-        </svg>
-    <div id="digital">--:--</div>
-      </div>
-      <div id="preview-phase-label"></div>
-    </div>
-    <div id="status-section">
-      <div id="status-text">Aguardando início</div>
-      <div id="time-remaining"></div>
-    </div>
-  </div>
-
-  <div id="phases-section">
-    <div class="phases-header">
-      <div class="section-label" style="margin-bottom:0">Etapas <span style="font-weight:400;letter-spacing:0.05em;opacity:0.6">(clique na cor ou nos minutos para editar)</span></div>
-      <div class="phases-header-btns">
-        <button class="btn-reset-phases" id="btn-reset-phases" data-tooltip="Volta para as 3 etapas padrão">Restaurar padrão</button>
-        <button class="btn-add-phase" id="btn-add-phase" data-tooltip="Adiciona uma nova etapa ao programa">+ Adicionar</button>
-      </div>
-    </div>
-    <div id="phases-list"></div>
-  </div>
-
-  <div id="control-panel">
-    <div class="panel-row">
-      <div class="panel-label">Horário de término</div>
-      <input type="time" id="end-time-input" value="10:00" data-tooltip="Horário de término do programa" />
-    </div>
-    <div class="panel-row">
-      <button class="btn btn-primary" id="btn-start" data-tooltip="Inicia o cronômetro com as etapas configuradas">Iniciar</button>
-    </div>
-    <div class="panel-row">
-      <button class="btn btn-pause" id="btn-pause" disabled data-tooltip="Pausa ou retoma o cronômetro">Pausar</button>
-    </div>
-    <div class="panel-row">
-      <div class="panel-label">Ajustar tempo <span style="font-weight:400;text-transform:none;letter-spacing:0.02em;opacity:0.5">(mudança suave na projeção)</span></div>
-      <div class="adjust-row">
-        <button class="btn btn-adjust minus" data-delta="-15" disabled data-tooltip="Remover 15 minutos">-15</button>
-        <button class="btn btn-adjust minus" data-delta="-10" disabled data-tooltip="Remover 10 minutos">-10</button>
-        <button class="btn btn-adjust minus" data-delta="-5" disabled data-tooltip="Remover 5 minutos">-5</button>
-        <button class="btn btn-adjust plus" data-delta="5" disabled data-tooltip="Adicionar 5 minutos">+5</button>
-        <button class="btn btn-adjust plus" data-delta="10" disabled data-tooltip="Adicionar 10 minutos">+10</button>
-      </div>
-    </div>
-    <div class="panel-row">
-      <div class="option-row">
-        <button class="option-checkbox checked" id="chk-phase-timer" data-tooltip="Mostra o tempo restante da etapa na projeção">✓</button>
-        <label class="option-label" for="chk-phase-timer">Cronômetro da etapa na projeção</label>
-      </div>
-      <div class="option-row">
-        <button class="option-checkbox" id="chk-sound" data-tooltip="Emite um som suave ao concluir o programa">✓</button>
-        <label class="option-label" for="chk-sound">Som ao concluir</label>
-      </div>
-    </div>
-    <div class="panel-row">
-      <button class="btn btn-reset" id="btn-reset">Reiniciar</button>
-    </div>
-    <div class="kbd-hint">
-      <kbd>Espaço</kbd> Iniciar/Pausar &nbsp; <kbd>←</kbd> -5min &nbsp; <kbd>→</kbd> +5min
-    </div>
-  </div>
-
   <div id="feedback" role="status">Display atualizado</div>
 
   <script src="appearance.js"></script>
   <script src="timer.js"></script>
   <script src="control.js"></script>
   <script src="designer.js"></script>
+  <script src="quiet.js"></script>
 </body>
 </html>

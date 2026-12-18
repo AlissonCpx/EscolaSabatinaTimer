@@ -11,6 +11,7 @@ let displayWindow = null;
 
 // Current timer state (kept in main process so display can sync on open)
 let currentTimerState = null;
+let quietState = null;
 
 // === Get available displays ===
 function getDisplays() {
@@ -30,10 +31,10 @@ function createControlWindow() {
   const primary = screen.getPrimaryDisplay();
 
   controlWindow = new BrowserWindow({
-    width: 600,
-    height: Math.min(950, primary.workArea.height - 10),
-    x: primary.bounds.x + 50,
-    y: primary.workArea.y + 10,
+    width: Math.min(1140, primary.workArea.width),
+    height: Math.min(858, primary.workArea.height),
+    x: primary.workArea.x + Math.max(0, Math.floor((primary.workArea.width - 1140) / 2)),
+    y: primary.workArea.y + Math.max(0, Math.floor((primary.workArea.height - 858) / 2)),
     resizable: true,
     minimizable: true,
     maximizable: true,
@@ -94,6 +95,7 @@ function createDisplayWindow(displayId) {
   win.webContents.once('did-finish-load', () => {
     if (displayWindow !== win) return;
     if (currentTimerState) win.webContents.send('timer-command', currentTimerState);
+    if (quietState) win.webContents.send('quiet-state', quietState);
     win.show();
     win.setFullScreen(true);
     controlWindow?.focus();
@@ -105,6 +107,16 @@ function createDisplayWindow(displayId) {
   });
   win.loadFile('display.html');
 }
+
+// Keep the manual cue independent of clock and appearance updates.
+ipcMain.on('quiet-state', (event, state) => {
+  if (event.sender !== controlWindow?.webContents) return;
+  quietState = state;
+  displayWindow?.webContents.send('quiet-state', state);
+});
+ipcMain.on('quiet-key', (event, key) => {
+  if (event.sender === displayWindow?.webContents) controlWindow?.webContents.send('quiet-key', key);
+});
 
 // === IPC Handlers ===
 

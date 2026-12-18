@@ -7,8 +7,17 @@ const os = require('node:os');
 const profile = fs.mkdtempSync(path.join(os.tmpdir(), 'sabatina-test-'));
 app.setPath('userData', profile);
 const errors = [];
-let state;
-ipcMain.handle('get-displays', () => []);
+let state, quiet, target, operator;
+ipcMain.on('quiet-state', (_, next) => {
+  quiet = next;
+  target?.send('quiet-state', next);
+});
+ipcMain.on('quiet-key', (_, key) => operator.send('quiet-key', key));
+ipcMain.handle('get-displays', () => [
+  { id: 1, label:'Monitor 1', resolution:'1920x1080', isPrimary:true },
+  { id: 2, label:'Projetor', resolution:'1280x720', isPrimary:false }
+]);
+ipcMain.handle('open-display', () => true);
 ipcMain.on('timer-command', (_, command) => {
   if (command.type === 'start') state = command;
   if (command.type === 'style' && state) state.appearance = command.appearance;
@@ -17,7 +26,7 @@ ipcMain.on('timer-command', (_, command) => {
 
 async function page(file) {
   const win = new BrowserWindow({
-    show: false, width: file === "control" ? 580 : 960, height: file === "control" ? 850 : 540, useContentSize: true,
+    show: false, width: file === "control" ? 1120 : 1280, height: file === "control" ? 798 : 720, useContentSize: true,
     webPreferences: { offscreen: true, preload: path.resolve(__dirname, '../preload.js'), backgroundThrottling: false }
   });
   const web = win.webContents;
@@ -49,6 +58,16 @@ async function test() {
     try { assert.deepEqual(actual, expected); console.log('OK', label); }
     catch (e) { failures.push(label + ' ' + e.message); }
   }
+  const capture = async (page, name) => {
+    if (!process.env.SCREENSHOTS) return;
+    await new Promise(resolve => setTimeout(resolve, 800));
+    fs.writeFileSync(path.join(process.env.SCREENSHOTS, name + '.png'), (await page.web.capturePage()).toPNG());
+  };
+  target = display.web;
+  operator = panel.web;
+  await run("estimate()");
+  await capture(panel, 'home');
+  await run("click('#btn-open-display')");
   await run("click('#btn-start'); now += 600000; updatePreview(); click('#btn-pause'); now += 120000");
   check('Etapa concluída travada', await run("document.querySelector('.phase-minutes-input').disabled"), true);
   await display.run('now += 720000');
@@ -59,11 +78,6 @@ async function test() {
   await run("click('#btn-reset'); edit('#end-time-input', '09:15')");
   check('Mínimo por etapa', await run('phases.map(p => p.minutes)'), [1,1,1]);
   await run("click('#customize'); click('[data-bg=\"#faf5e9\"]'); edit('[name=mode]', 'ring'); document.querySelector('[name=mode]').dispatchEvent(new Event('input',{bubbles:true}))");
-  const capture = async (page, name) => {
-    if (!process.env.SCREENSHOTS) return;
-    await new Promise(resolve => setTimeout(resolve, 800));
-    fs.writeFileSync(path.join(process.env.SCREENSHOTS, name + '.png'), (await page.web.capturePage()).toPNG());
-  };
   await capture(panel, 'dialog');
   await run("click('#apply-style'); click('#btn-start'); click('#btn-pause')");
   display.web.send('timer-command', state);
@@ -91,6 +105,44 @@ async function test() {
     }
     await capture(display, mode + '-large');
   }
+  await run(`window.press = (key,code,ctrlKey=false) => document.body.dispatchEvent(new KeyboardEvent('keydown',{key,code,ctrlKey,bubbles:true})); press('y','KeyY',true)`);
+  check('Atalho padrão', quiet.mode, 'active');
+  check('Barras no painel', await run("document.querySelectorAll('#quiet .wave i.lit').length"), 32);
+  check('Barras na projeção', await display.run("document.querySelectorAll('#notice .wave i.lit').length"), 32);
+  await capture(panel, 'operator');
+  await capture(display, 'notice');
+  display.win.setContentSize(800,600);
+  await display.run("phaseLabel.textContent='Momento de confraternização e oração'");
+  await display.run("new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(()=>resolve(true))))");
+  check('Aviso não cobre etapa longa',await display.run(`(() => {
+    const a = document.querySelector('#notice').getBoundingClientRect();
+    const b = phaseLabel.getBoundingClientRect();
+    return a.bottom <= b.top || a.top >= b.bottom || a.left >= b.right;
+  })()`),true);
+  display.win.setContentSize(1280,720);
+  await display.run("updatePhaseLabel()");
+  for (const [w,h] of [[940,650],[800,600],[580,850]]) {
+    panel.win.setContentSize(w,h);
+    await capture(panel, 'control-'+w);
+    check('Painel sem rolagem lateral ' + w, await run('document.documentElement.scrollWidth <= innerWidth'), true);
+  }
+  panel.win.setContentSize(1120,798);
+  await run("press('-','Minus'); press('-','NumpadSubtract'); press('+','NumpadAdd')");
+  check('Ajustes por teclado', quiet.level, 7);
+  await run("click('#quieter');click('#louder');click('#quieter')");
+  check('Ajustes por botão', quiet.level, 6);
+  await run("click('#shortcut');press('k','KeyK',true);click('#keys [value=save]');press('y','KeyY',true)");
+  check('Atalho antigo inativo',quiet.mode,'active');
+  await run("press('k','KeyK',true)");
+  check('Novo atalho oculta',quiet.mode,'hidden');
+  await run("press('k','KeyK',true);for(let i=0;i<6;i++)press('-','Minus')");
+  check('Agradecimento automático', quiet.mode, 'thanks');
+  await capture(display, 'thanks');
+  check('Relógio preservado',await run('[isPaused,timeRemaining.textContent]'),[true,'54:00']);
+  await run("click('#toggle-quiet');click('#toggle-quiet');click('#finish-quiet')");
+  check('Agradecimento por botão',quiet.mode,'thanks');
+  await run("click('#toggle-quiet')");
+  check('Ocultar interrompe agradecimento',quiet.mode,'hidden');
   await run("click('#btn-pause'); now = endTimestamp; updatePreview()");
   check('Fim libera novo início', await run('[statusText.textContent, btnStart.disabled]'), ['Concluído', false]);
   await run("click('#btn-start'); updatePreview()");
@@ -103,6 +155,7 @@ async function test() {
   check('Alterar a hora durante a pausa', await run('endTimestamp === new Date(now).setHours(11,5,0,0)'), true);
   await run("localStorage.setItem('sabatina-appearance','{');localStorage.setItem('sabatina-phases','[null]');localStorage.setItem('sabatina-options','null')");
   const recovered = await page('control');
+  check('Atalho salvo após reabertura', await recovered.run("document.querySelector('#shortcut span').textContent"), 'Ctrl + K');
   check('Recuperação de dados inválidos', await recovered.run('[appearance.mode, phases.length, options.showPhaseTimer]'), ['analog',3,true]);
   check('Erros de renderização', errors, []);
   assert.equal(failures.length, 0, failures.join('\n'));

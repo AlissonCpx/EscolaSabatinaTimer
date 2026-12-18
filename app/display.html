@@ -196,6 +196,7 @@
     }
   </style>
   <link rel="stylesheet" href="projection.css">
+  <link rel="stylesheet" href="quiet.css">
 </head>
 <body>
   <div id="header">
@@ -229,7 +230,11 @@
     <div id="progress-bar"></div>
   </div>
   <div id="phase-timer"></div>
-  <div id="esc-hint">ESC para fechar</div>
+  <aside id="notice" aria-live="polite">
+    <div class="wave"></div>
+    <span>Um pouco de silêncio, por favor</span>
+  </aside>
+  <script src="quiet.js"></script>
 
   <script src="appearance.js"></script>
   <script src="timer.js"></script>

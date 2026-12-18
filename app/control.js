@@ -34,7 +34,7 @@ const previewPhaseLabel = document.getElementById('preview-phase-label');
 const feedbackEl = document.getElementById('feedback');
 const adjustButtons = document.querySelectorAll('.btn-adjust');
 const monitorSelect = document.getElementById('monitor-select');
-const monitorInfo = document.getElementById('monitor-info');
+const timeLabel = document.getElementById('time-label');
 const btnOpenDisplay = document.getElementById('btn-open-display');
 const btnCloseDisplay = document.getElementById('btn-close-display');
 const phasesList = document.getElementById('phases-list');
@@ -59,9 +59,9 @@ function saveOptions() { localStorage.setItem(STORAGE_KEY_OPTIONS, JSON.stringif
 
 // Apply saved options to checkboxes
 chkPhaseTimer.classList.toggle('checked', options.showPhaseTimer);
-chkPhaseTimer.textContent = options.showPhaseTimer ? '✓' : '';
+chkPhaseTimer.setAttribute('aria-checked', options.showPhaseTimer);
 chkSound.classList.toggle('checked', options.playSoundOnEnd);
-chkSound.textContent = options.playSoundOnEnd ? '✓' : '';
+chkSound.setAttribute('aria-checked', options.playSoundOnEnd);
 
 function publish(reason) {
   sendCommand({ type: 'start', reason, phases, startTimestamp, endTimestamp, transition,
@@ -71,13 +71,13 @@ function publish(reason) {
 chkPhaseTimer.addEventListener('click', () => {
   options.showPhaseTimer = !options.showPhaseTimer;
   chkPhaseTimer.classList.toggle('checked', options.showPhaseTimer);
-  chkPhaseTimer.textContent = options.showPhaseTimer ? '✓' : '';
+  chkPhaseTimer.setAttribute('aria-checked', options.showPhaseTimer);
   saveOptions(); if (isRunning) publish('options');
 });
 chkSound.addEventListener('click', () => {
   options.playSoundOnEnd = !options.playSoundOnEnd;
   chkSound.classList.toggle('checked', options.playSoundOnEnd);
-  chkSound.textContent = options.playSoundOnEnd ? '✓' : '';
+  chkSound.setAttribute('aria-checked', options.playSoundOnEnd);
   saveOptions(); if (isRunning) publish('options');
 });
 
@@ -104,7 +104,6 @@ function loadPhases() {
 function savePhases() { localStorage.setItem(STORAGE_KEY_PHASES, JSON.stringify(phases)); }
 function getActivePhases() { return phases.filter(p => p.enabled); }
 function getTotalMinutes() { return Timer.total(getActivePhases()); }
-function getPhaseRatio(phase) { return phase.minutes / getTotalMinutes(); }
 function timerNow() { return pausedAt ?? Date.now(); }
 function elapsed() { return isRunning ? Math.max(0, timerNow() - startTimestamp) : 0; }
 
@@ -115,6 +114,7 @@ function lockPhases() {
   const current = isRunning ? phases.indexOf(active[currentPhaseIndex]) : -1;
   document.getElementById('btn-reset-phases').disabled = isRunning;
   Array.from(phasesList.children).forEach((row, i) => {
+    row.classList.toggle('current', i === current);
     row.querySelectorAll('button,input').forEach(el => {
       const structural = el.matches('.phase-toggle,.phase-remove-btn,.phase-order-btn');
       el.disabled = i < current || (i === current && structural) ||
@@ -142,35 +142,37 @@ function changeMinutes(i, minutes) {
 function renderPhases() {
   phasesList.innerHTML = '';
   phases.forEach((phase, i) => {
-    const pct = phase.enabled ? Math.round(getPhaseRatio(phase) * 100) : 0;
     const row = document.createElement('div');
     row.className = 'phase-row' + (phase.enabled ? '' : ' disabled');
     row.innerHTML = `
       <input type="color" class="phase-color-dot" value="${phase.color}" aria-label="Cor da etapa" title="Cor da etapa">
-      <button class="phase-toggle ${phase.enabled ? 'checked' : ''}" data-i="${i}" data-tooltip="Ativar/desativar esta etapa">${phase.enabled ? '✓' : ''}</button>
-      <input class="phase-name-input"  data-i="${i}" data-tooltip="Nome da etapa" />
+      <button class="phase-toggle ${phase.enabled ? 'checked' : ''}" data-i="${i}" title="Ativar/desativar esta etapa">${phase.enabled ? '✓' : ''}</button>
+      <input class="phase-name-input"  data-i="${i}" title="Nome da etapa" />
       <div class="phase-weight-group">
-        <button class="phase-weight-btn" data-i="${i}" data-dir="-1" data-tooltip="Diminuir minutos">−</button>
-        <input class="phase-minutes-input" value="${phase.minutes}" data-i="${i}" data-tooltip="Minutos desta etapa (clique para editar)" />
-        <button class="phase-weight-btn" data-i="${i}" data-dir="1" data-tooltip="Aumentar minutos">+</button>
+        <button class="phase-weight-btn" data-i="${i}" data-dir="-1" title="Diminuir minutos">−</button>
+        <input class="phase-minutes-input" value="${phase.minutes}" data-i="${i}" title="Minutos desta etapa (clique para editar)" />
+        <span class="unit">min</span>
+        <button class="phase-weight-btn" data-i="${i}" data-dir="1" title="Aumentar minutos">+</button>
       </div>
-      <span class="phase-pct">${phase.enabled ? pct + '%' : '—'}</span>
+
       <div class="phase-order-btns">
-        <button class="phase-order-btn" data-i="${i}" data-dir="-1" data-tooltip="Mover para cima">▲</button>
-        <button class="phase-order-btn" data-i="${i}" data-dir="1" data-tooltip="Mover para baixo">▼</button>
+        <button class="phase-order-btn" data-i="${i}" data-dir="-1" title="Mover para cima">↑</button>
+        <button class="phase-order-btn" data-i="${i}" data-dir="1" title="Mover para baixo">↓</button>
       </div>
-      <button class="phase-remove-btn" data-i="${i}" data-tooltip="Remover esta etapa">×</button>
+      <button class="phase-remove-btn" data-i="${i}" title="Remover esta etapa">×</button>
     `;
     row.querySelector('.phase-name-input').value = phase.name;
     phasesList.appendChild(row);
   });
 
+  document.getElementById('total').textContent = getTotalMinutes() + ' min';
+  if (!isRunning) showPlan();
   lockPhases();
   phasesList.querySelectorAll('.phase-color-dot').forEach((input, i) => {
     input.onchange = () => {
       phases[i].color = input.value;
       savePhases();
-      if (isRunning) sendPhasesUpdate();
+      if (isRunning) sendPhasesUpdate(); else drawPreviewArcs();
     };
   });
   // Bind events
@@ -213,9 +215,11 @@ function syncEndTimeFromPhases() {
 }
 
 btnAddPhase.addEventListener('click', () => {
+  setEditing(false);
   const colorIdx = phases.length % PHASE_COLORS.length;
   phases.push({ name: 'Nova Etapa', minutes: 10, color: PHASE_COLORS[colorIdx], enabled: true });
   savePhases(); renderPhases(); syncEndTimeFromPhases();
+  phasesList.lastElementChild.querySelector('.phase-name-input').select();
 });
 
 document.getElementById('btn-reset-phases').addEventListener('click', () => {
@@ -237,10 +241,11 @@ async function loadDisplays() {
   displays.forEach((d, i) => {
     const opt = document.createElement('option');
     opt.value = d.id;
-    opt.textContent = `${d.label} — ${d.resolution}${d.isPrimary ? ' (Principal)' : ''}`;
+    opt.textContent = d.isPrimary ? 'Tela principal' : 'Monitor ' + (i+1) + ' · ' + d.label;
+    opt.title = d.label + ' · ' + d.resolution;
     monitorSelect.appendChild(opt);
   });
-  monitorInfo.textContent = displays.length === 1 ? '1 monitor' : `${displays.length} monitores`;
+
   const saved = localStorage.getItem(STORAGE_KEY_MONITOR);
   if (saved && displays.find(d => d.id === +saved)) monitorSelect.value = saved;
   else { const np = displays.find(d => !d.isPrimary); if (np) monitorSelect.value = np.id; }
@@ -253,9 +258,9 @@ monitorSelect.addEventListener('change', () => {
 
 function updateDisplayButtons() {
   monitorSelect.disabled = displayOpen;
-  btnOpenDisplay.textContent = displayOpen ? 'Projeção ativa' : 'Projetar neste monitor';
-  btnOpenDisplay.classList.toggle('active', displayOpen);
-  btnCloseDisplay.classList.toggle('visible', displayOpen);
+  btnOpenDisplay.hidden = displayOpen;
+  btnCloseDisplay.hidden = !displayOpen;
+  window.dispatchEvent(new Event('projectionchange'));
 }
 btnOpenDisplay.addEventListener('click', async () => {
   if (!displayOpen) {
@@ -293,15 +298,14 @@ function describeArc(cx, cy, r, s, e) {
 }
 function drawPreviewArcs() {
   previewArcs.innerHTML = '';
-  if (!startTimestamp || !endTimestamp) return;
-  const ts = (endTimestamp - startTimestamp) / 1000;
-  if (ts <= 0) return;
+  const duration = isRunning ? endTimestamp - startTimestamp : getTotalMinutes() * Timer.MINUTE;
   const active = getActivePhases();
   let off = 0;
   active.forEach((p, i) => {
-    const a = Timer.arcAngle(p, i === active.length - 1, endTimestamp - startTimestamp, off);
+    const a = Timer.arcAngle(p, i === active.length - 1, duration, off);
     const path = document.createElementNS('http://www.w3.org/2000/svg', 'path');
-    path.setAttribute('d', describeArc(CX, CY, R, off, off + a));
+    const gap = active.length > 1 ? Math.min(2, a / 4) : 0;
+    path.setAttribute('d', describeArc(CX, CY, R, off + gap, off + a - gap));
     path.setAttribute('stroke', p.color);
     path.classList.add('preview-arc');
     if (i === currentPhaseIndex) path.classList.add('active');
@@ -324,7 +328,7 @@ function updateEndTimeInput(ts) {
   const d = new Date(ts);
   const val = `${String(d.getHours()).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')}`;
   endTimeInput.value = val;
-  localStorage.setItem(STORAGE_KEY_ENDTIME, val);
+  if (localStorage.getItem(STORAGE_KEY_ENDTIME) !== val) localStorage.setItem(STORAGE_KEY_ENDTIME, val);
 }
 function updatePreview() {
   if (!isRunning) return;
@@ -345,7 +349,7 @@ function updatePreview() {
       previewPhaseLabel.style.color = active[index].color;
     }
   }
-  timeRemaining.textContent = Timer.format(duration - passed);
+  showTime(duration - passed);
   if (passed >= duration) concludeSession();
 }
 function previewTick() {
@@ -369,8 +373,10 @@ function startSession() {
   renderPhases();
   updateEndTimeInput(endTimestamp);
   publish('start');
-  btnStart.textContent = 'Iniciado'; btnStart.disabled = true;
-  btnPause.disabled = false; btnPause.textContent = 'Pausar';
+  btnStart.disabled = true;
+  btnPause.disabled = false;
+  pauseButton(false);
+  timeLabel.textContent = 'Tempo restante';
   adjustButtons.forEach(b => b.disabled = false);
   statusText.textContent = 'Em andamento'; statusText.className = 'running';
   previewTick();
@@ -384,14 +390,14 @@ function togglePause() {
     endTimestamp += delay;
     transition = pausedAt = null; isPaused = false;
     updateEndTimeInput(endTimestamp);
-    btnPause.textContent = 'Pausar'; statusText.textContent = 'Em andamento'; statusText.className = 'running';
+    pauseButton(false); statusText.textContent = 'Em andamento'; statusText.className = 'running';
     publish('resume'); previewTick();
   } else {
     pausedAt = Date.now();
     updatePreview();
     if (!isRunning) { pausedAt = null; return; }
     isPaused = true;
-    btnPause.textContent = 'Retomar'; statusText.textContent = 'Pausado'; statusText.className = 'paused';
+    pauseButton(true); statusText.textContent = 'Pausado'; statusText.className = 'paused';
     publish('pause');
     cancelAnimationFrame(previewAnimId);
   }
@@ -427,11 +433,11 @@ function resetSession() {
   previewArcs.innerHTML = '';
   previewHand.setAttribute('transform', `rotate(0 ${CX} ${CY})`);
   previewPhaseLabel.textContent = '';
-  btnStart.textContent = 'Iniciar'; btnStart.disabled = false;
-  btnPause.disabled = true; btnPause.textContent = 'Pausar';
+  btnStart.disabled = false;
+  btnPause.disabled = true; pauseButton(false);
   adjustButtons.forEach(b => b.disabled = true);
   statusText.textContent = 'Aguardando início'; statusText.className = '';
-  timeRemaining.textContent = '';
+  showPlan(); updateEndTimeInput(Date.now() + getTotalMinutes() * Timer.MINUTE);
 }
 function concludeSession() {
   isRunning = false; if (previewAnimId) cancelAnimationFrame(previewAnimId);
@@ -439,7 +445,7 @@ function concludeSession() {
   timeRemaining.textContent = '00:00';
   previewPhaseLabel.textContent = 'Concluído'; previewPhaseLabel.style.color = '#F5C842';
   btnPause.disabled = true;
-  btnStart.disabled = false; btnStart.textContent = 'Iniciar';
+  btnStart.disabled = false;
   adjustButtons.forEach(b => b.disabled = true);
   startTimestamp = endTimestamp = transition = null;
   lockPhases();
@@ -470,9 +476,9 @@ endTimeInput.addEventListener('change', () => {
 });
 
 document.addEventListener('keydown', (e) => {
-  if (designer.open) return;
+  if (document.querySelector('dialog[open]') || e.ctrlKey || e.altKey || e.metaKey) return;
   if (e.code === 'Escape' && displayOpen) { window.electronAPI.closeDisplay(); return; }
-  if (e.target.id === 'customize' && e.code === 'Space') return;
+  if (e.target.matches?.('button:focus-visible') && e.code === 'Space' && ![btnStart, btnPause].includes(e.target)) return;
   if (e.target.tagName === 'INPUT' || e.target.tagName === 'SELECT') return;
   if (e.code === 'Space' && e.repeat) { e.preventDefault(); return; }
   if (e.code === 'Space') { e.preventDefault(); if (!isRunning) startSession(); else togglePause(); }
@@ -480,7 +486,47 @@ document.addEventListener('keydown', (e) => {
   else if (e.code === 'ArrowRight') { e.preventDefault(); if (isRunning) adjustEndTime(5); }
 });
 
-// === Init ===
-const savedEndTime = localStorage.getItem(STORAGE_KEY_ENDTIME);
-if (savedEndTime) endTimeInput.value = savedEndTime;
+const editButton = document.getElementById('edit');
+function setEditing(on) {
+  document.getElementById('phases-section').classList.toggle('editing', on);
+  editButton.setAttribute('aria-pressed', on);
+  editButton.lastChild.textContent = on ? ' Pronto' : ' Editar';
+}
+editButton.onclick = () => setEditing(editButton.getAttribute('aria-pressed') !== 'true');
+
+function pauseButton(paused) {
+  btnPause.classList.toggle('resume', paused);
+  btnPause.replaceChildren((paused ? btnStart : pauseTemplate).firstElementChild.cloneNode(true), paused ? 'Retomar' : 'Pausar');
+}
+const pauseTemplate = btnPause.cloneNode(true);
+
+function showTime(ms) {
+  const value = Timer.format(ms);
+  if (timeRemaining.textContent !== value) {
+    timeRemaining.textContent = value;
+    timeRemaining.classList.toggle('long', value.length > 5);
+  }
+}
+
+function showPlan() {
+  currentPhaseIndex = -1;
+  drawPreviewArcs();
+  previewHand.setAttribute('transform','rotate(0 200 200)');
+  const count = getActivePhases().length;
+  previewPhaseLabel.textContent = count === 1 ? '1 etapa' : count + ' etapas';
+  previewPhaseLabel.style.color = '';
+  timeLabel.textContent = 'Tempo total';
+  statusText.textContent = 'Aguardando início';
+  statusText.className = '';
+  showTime(getTotalMinutes() * Timer.MINUTE);
+}
+
+// Show the estimated finish until the operator enters a fixed deadline.
+function estimate() {
+  if (document.activeElement === endTimeInput || statusText.classList.contains('concluded')) return;
+  if (!isRunning && manualEnd === null) updateEndTimeInput(Date.now() + getTotalMinutes() * Timer.MINUTE);
+  if (isPaused) updateEndTimeInput(endTimestamp + Date.now() - pausedAt);
+}
+estimate();
+setInterval(estimate, 10000);
 renderPhases(); loadDisplays();

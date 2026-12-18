@@ -6,6 +6,11 @@
 const { contextBridge, ipcRenderer } = require('electron');
 
 contextBridge.exposeInMainWorld('electronAPI', {
+  sendQuiet: state => ipcRenderer.send('quiet-state', state),
+  onQuiet: fn => ipcRenderer.on('quiet-state', (_, state) => fn(state)),
+  sendQuietKey: key => ipcRenderer.send('quiet-key', key),
+  onQuietKey: fn => ipcRenderer.on('quiet-key', (_, key) => fn(key)),
+
   // Get available monitors
   getDisplays: () => ipcRenderer.invoke('get-displays'),
 
