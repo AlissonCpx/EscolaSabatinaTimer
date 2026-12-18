@@ -31,7 +31,7 @@ app.whenReady().then(async () => {
     console.log('OK Janela visível, acima das demais e sem foco', win.getBounds(), monitor.bounds);
     console.log('Teclas registradas', ['Shift+=','numadd','-','numsub','Ctrl+Up','Ctrl+Down','Ctrl+Right','Ctrl+Shift+Down'].map(k=>[k,globalShortcut.isRegistered(k)]));
     assert.deepEqual(warnings,[]);
-    assert.equal(await win.webContents.executeJavaScript("document.querySelectorAll('#notice .lit').length"),32);
+    assert.equal(await win.webContents.executeJavaScript("Array.from(document.querySelectorAll('#notice i')).filter(bar=>Number(bar.style.opacity)>.6).length"),32);
     overlay.update({mode:'hidden',monitor:monitor.id,level:8,until:0});
     for (const key of ['Shift+=','numadd','-','numsub','Ctrl+Up','Ctrl+Down','Ctrl+Right','Ctrl+Shift+Down']) assert.ok(!globalShortcut.isRegistered(key));
     await wait(950);

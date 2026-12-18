@@ -20,10 +20,10 @@ function createQuietOverlay(sendKey, report) {
       monitors.find(d => d.id !== screen.getPrimaryDisplay().id) ?? screen.getPrimaryDisplay();
   }
 
-  function refresh() {
+  function refresh(reposition = true) {
     if (!ready || !win || !state) return;
     const monitor = target();
-    if (state.mode !== 'hidden') {
+    if (state.mode !== 'hidden' && (reposition || !win.isVisible())) {
       win.setBounds(monitor.bounds);
       win.setAlwaysOnTop(true, 'screen-saver');
       if (!win.isVisible()) win.showInactive();
@@ -81,6 +81,7 @@ function createQuietOverlay(sendKey, report) {
 
   function update(next) {
     const wasActive = state?.mode === 'active';
+    const moved = state?.monitor !== next.monitor;
     state = next;
     clearTimeout(hideTimer);
     if (next.mode !== 'active') releaseLevels();
@@ -97,7 +98,7 @@ function createQuietOverlay(sendKey, report) {
       if (levels.size < controls.length) report('Alguns atalhos estão ocupados. Use os botões do painel.');
     }
     if (!win && next.mode !== 'hidden') create();
-    refresh();
+    refresh(moved);
     if (next.mode === 'hidden' && win) {
       hideTimer = setTimeout(() => win?.hide(), 800);
     }
@@ -112,7 +113,7 @@ function createQuietOverlay(sendKey, report) {
   }
   return {
     update, setShortcut, destroy, refresh,
-    setLabel(rect) { label = rect; refresh(); }
+    setLabel(rect) { label = rect; refresh(false); }
   };
 }
 

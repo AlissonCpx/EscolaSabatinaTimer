@@ -15,3 +15,35 @@ test('painel e aviso obtêm o mesmo sinal no mesmo instante, com continuidade', 
     assert.ok(Math.abs(voices(time + 0.001) - voices(time)) < .05);
   }
 });
+
+const { smoothLevel } = require('../meter');
+
+test('uma redução gradual preserva o movimento sem passar do alvo', () => {
+  const level = smoothLevel(8);
+  let previous = 8;
+  for (let i=0; i<180; i++) {
+    const current = level.advance(3,1/60);
+    assert.ok(current >= 3 && current <= previous);
+    assert.ok(previous-current < .1);
+    previous = current;
+  }
+  assert.ok(level.value < 3.01);
+});
+
+test('ajustes sucessivos e inversão de direção não reiniciam a animação', () => {
+  const level = smoothLevel(9);
+  for (const target of [8,7,6,5,4,6,8,10,3]) {
+    const before = level.value;
+    assert.equal(level.advance(target,0),before);
+    assert.ok(Math.abs(level.advance(target,1/60)-before)<.15);
+  }
+});
+
+test('nível exibido independe da taxa de atualização', () => {
+  const simulate = fps => {
+    const level = smoothLevel(8);
+    for (let i=0;i<fps;i++) level.advance(5,1/fps);
+    return level.value;
+  };
+  assert.ok(Math.abs(simulate(30) - simulate(120)) < 1e-9);
+});

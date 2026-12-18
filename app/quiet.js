@@ -53,9 +53,14 @@
       const messages = {
         classic: ['Um pouco de silêncio, por favor', 'Obrigado pelo silêncio!'],
         serene: ['Um momento de reverência', 'Obrigado pela reverência!'],
-        ja: ['Vamos ouvir juntos?', 'Valeu pelo silêncio!']
+        ja: ['Silêncio, por favor', 'Obrigado pelo silêncio!']
       };
-      notice.querySelector('span').textContent = (messages[model] || messages.classic)[thanks ? 1 : 0];
+      const [request, reply] = messages[model] || messages.classic;
+      for (const [selector, text, hidden] of [['.request', request, thanks], ['.reply', reply, !thanks]]) {
+        const part = notice.querySelector(selector);
+        if (part.textContent !== text) part.textContent = text;
+        part.setAttribute('aria-hidden', hidden);
+      }
       draw(level, true, model);
       position();
       if (thanks) expiry = setTimeout(() => { stop(); notice.classList.remove('visible'); }, remaining);

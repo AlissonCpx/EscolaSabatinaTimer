@@ -18,7 +18,7 @@ O padrão é de 10 minutos para Confraternização, 30 para Estudo da Lição e 
 
 ## Pedido de silêncio
 
-Escolha **Clássico** para barras, **Sereno** para curvas suaves ou **Pulso JA** para o equalizador do culto jovem. O painel guarda a última escolha. A simulação não capta áudio.
+Escolha **Clássico** para barras, **Sereno** para curvas suaves ou **Pulso JA** para a onda azul com a mensagem “Silêncio, por favor” e o [logotipo JA publicado pela Divisão Sul-Americana](https://downloads.adventistas.org/pt/ministerio-jovem/logomarcas/manual-da-marca-ja/). O painel guarda a última escolha. A simulação não capta áudio.
 
 Para operar sem o mouse, pressione **Ctrl + Y**, depois **Ctrl + Shift + ↓**. O nível cai um ponto a cada três segundos. Do nível 8 ao 3 são 15 segundos, seguidos de cinco segundos de agradecimento. Repita a combinação de redução ou ajuste manualmente para interromper a descida.
 
@@ -27,7 +27,7 @@ Para operar sem o mouse, pressione **Ctrl + Y**, depois **Ctrl + Shift + ↓**. 
 3. Conforme a igreja se aquieta, pressione **−**. Se precisar subir o nível, use **+**. Também há dois botões ao lado das barras no painel.
 4. Ao chegar ao nível 3 de 10, o agradecimento do modelo aparece por cinco segundos e desaparece suavemente. Pressione o atalho novamente ou clique em **Agradecer** para iniciar a mesma despedida em qualquer nível. As barras continuam se movendo suavemente até o aviso desaparecer. Para retirar sem agradecer, clique em **Ocultar aviso**.
 
-A escala vai até 10 e começa em 8. O operador pode reduzir o nível manualmente ou iniciar a redução gradual. A animação varia sozinha e não usa microfone. As barras do painel permitem preparar o nível antes de exibir o aviso. A janela transparente deixa os cliques passarem para a apresentação. O aviso aparece em um monitor por vez.
+A escala vai até 10 e começa em 8. O operador pode reduzir o nível manualmente ou iniciar a redução gradual. A indicação numérica do painel responde de imediato e a animação acompanha as mudanças suavemente. A animação varia sozinha e não usa microfone. As barras do painel permitem preparar o nível antes de exibir o aviso. A janela transparente deixa os cliques passarem para a apresentação. O aviso aparece em um monitor por vez.
 
 Para mudar o atalho, clique em **Ctrl + Y** ao lado de Pedido de silêncio, pressione a combinação desejada e clique em **Salvar**. Use Ctrl ou Alt e uma letra, com Shift se desejar. A preferência fica salva no computador. O atalho é global e fica reservado pelo aplicativo enquanto ele estiver aberto. Se você usa Ctrl + Y para refazer edições em outros programas, escolha outra combinação. Os comandos de nível e modelo ficam reservados apenas enquanto o pedido estiver ativo. Se o Windows recusar uma combinação, o painel avisa.
 
@@ -84,3 +84,5 @@ Consulte [TECHSPEC.md](TECHSPEC.md) para entender a arquitetura e os testes de p
 ## Licença
 
 [MIT](LICENSE) · Alisson Andrade
+
+O arquivo app/logo-ja.png é o logotipo original do Ministério Jovem, distribuído no pacote da Divisão Sul-Americana citado acima. A licença do código não se estende à marca.

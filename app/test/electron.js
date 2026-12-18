@@ -126,8 +126,9 @@ async function test() {
   check('Animações desligadas',await display.run("getComputedStyle(stage).animationName"),'none');
   display.web.send('timer-command', {type:'style', appearance:{mode:'ring',titleSize:140,clockSize:140,phaseSize:140,countdownSize:140}});
   check('Atalho padrão', quiet.mode, 'active');
-  check('Barras no painel', await run("document.querySelectorAll('#quiet .wave i.lit').length"), 32);
-  check('Barras na projeção', await overlay.run("document.querySelectorAll('#notice .wave i.lit').length"), 32);
+  const brightBars = "Array.from(document.querySelectorAll('.wave i')).filter(bar=>Number(bar.style.opacity)>.6).length";
+  check('Barras no painel', await run(brightBars), 32);
+  check('Barras na projeção', await overlay.run(brightBars), 32);
   await capture(panel, 'operator');
   await capture(overlay, 'notice');
   await run("press('ArrowRight','ArrowRight',true)");
@@ -136,6 +137,8 @@ async function test() {
   await capture(overlay,'serene');
   await run("press('ArrowRight','ArrowRight',true)");
   check('Troca para Pulso JA',quiet.model,'ja');
+  check('Texto direto no JA',await overlay.run("document.querySelector('.request').textContent"),'Silêncio, por favor');
+  check('Logo JA carregado',await overlay.run("document.querySelector('.ja-logo').naturalWidth > 0"),true);
   await capture(overlay,'ja');
   await capture(panel,'ja-panel');
   await run("press('ArrowDown','ArrowDown',true)");
@@ -184,7 +187,12 @@ async function test() {
   check('Ainda ativo no nível 4', [quiet.mode,quiet.level], ['active',4]);
   await run("press('-','Minus')");
   check('Agradecimento no nível tranquilo', [quiet.mode,quiet.level], ['thanks',3]);
-  check('Barras ainda visíveis no agradecimento', await overlay.run("document.querySelectorAll('#notice .wave i.lit').length"),12);
+  check('Sem corte imediato das barras',await overlay.run(brightBars+' > 12'),true);
+  const box = "document.getElementById('notice').offsetHeight";
+  const before = await overlay.run(box);
+  await new Promise(resolve=>setTimeout(resolve,2150));
+  check('Barras ainda visíveis no agradecimento',await overlay.run(brightBars),12);
+  check('Altura estável no agradecimento',await overlay.run(box),before);
   await capture(overlay, 'thanks');
   check('Relógio preservado',await run('[isPaused,timeRemaining.textContent]'),[true,'54:00']);
   await run("click('#toggle-quiet');click('#toggle-quiet');click('#finish-quiet')");
