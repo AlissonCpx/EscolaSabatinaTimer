@@ -73,6 +73,8 @@ async function test() {
   operator = panel.web;
   await run("estimate()");
   await capture(panel, 'home');
+  check('Boas-vindas sem relógio zerado',await display.run("[document.body.classList.contains('waiting'),digital.offsetWidth]"),[true,0]);
+  await capture(display, 'welcome');
   panel.web.send('quiet-key','Ctrl + Y');
   check('Sem projeção e sem cronômetro', await run('[displayOpen,isRunning,document.querySelector("#toggle-quiet").getAttribute("aria-pressed")]'), [false,false,'true']);
   check('Monitor secundário escolhido',quiet.monitor,2);
@@ -94,6 +96,7 @@ async function test() {
   await run("click('#apply-style'); click('#btn-start'); click('#btn-pause')");
   display.web.send('timer-command', state);
   check('Visual salvo na sessão', await display.run('[document.body.dataset.mode,document.body.style.backgroundColor,isPaused]'), ['ring','rgb(250, 245, 233)',true]);
+  check('Identificação da etapa', await display.run('stageIndex.textContent'), 'ETAPA 1 DE 3');
   await capture(display, 'ring');
   await capture(panel, 'panel');
   const reopened = await page('control');
@@ -118,6 +121,10 @@ async function test() {
     await capture(display, mode + '-large');
   }
   await run(`window.press = (key,code,ctrlKey=false) => document.body.dispatchEvent(new KeyboardEvent('keydown',{key,code,ctrlKey,bubbles:true})); press('y','KeyY',true)`);
+  display.web.send('timer-command', {type:'style',appearance:{mode:'ring',landscape:false,motion:false}});
+  check('Opção de fundo liso',await display.run("document.querySelector('#landscape').offsetWidth"),0);
+  check('Animações desligadas',await display.run("getComputedStyle(stage).animationName"),'none');
+  display.web.send('timer-command', {type:'style', appearance:{mode:'ring',titleSize:140,clockSize:140,phaseSize:140,countdownSize:140}});
   check('Atalho padrão', quiet.mode, 'active');
   check('Barras no painel', await run("document.querySelectorAll('#quiet .wave i.lit').length"), 32);
   check('Barras na projeção', await overlay.run("document.querySelectorAll('#notice .wave i.lit').length"), 32);
@@ -154,9 +161,14 @@ async function test() {
   await run("press('y','KeyY',true)");
   check('Atalho antigo inativo',quiet.mode,'active');
   await run("press('k','KeyK',true)");
-  check('Novo atalho oculta',quiet.mode,'hidden');
-  await run("press('k','KeyK',true);for(let i=0;i<6;i++)press('-','Minus')");
-  check('Agradecimento automático', quiet.mode, 'thanks');
+  check('Atalho encerra agradecendo', [quiet.mode,quiet.level], ['thanks',3]);
+  await run("press('k','KeyK',true)");
+  check('Repetir não corta o agradecimento',quiet.mode,'thanks');
+  await run("click('#toggle-quiet');press('k','KeyK',true);for(let i=0;i<4;i++)press('-','Minus')");
+  check('Ainda ativo no nível 4', [quiet.mode,quiet.level], ['active',4]);
+  await run("press('-','Minus')");
+  check('Agradecimento no nível tranquilo', [quiet.mode,quiet.level], ['thanks',3]);
+  check('Barras ainda visíveis no agradecimento', await overlay.run("document.querySelectorAll('#notice .wave i.lit').length"),12);
   await capture(overlay, 'thanks');
   check('Relógio preservado',await run('[isPaused,timeRemaining.textContent]'),[true,'54:00']);
   await run("click('#toggle-quiet');click('#toggle-quiet');click('#finish-quiet')");
@@ -177,6 +189,10 @@ async function test() {
   const recovered = await page('control');
   check('Atalho salvo após reabertura', await recovered.run("document.querySelector('#shortcut span').textContent"), 'Ctrl + K');
   check('Recuperação de dados inválidos', await recovered.run('[appearance.mode, phases.length, options.showPhaseTimer]'), ['analog',3,true]);
+  await display.run("isPaused = false; pausedAt = null; now = endTimestamp; updateDisplay()");
+  check('Conclusão sem relógio zerado',await display.run("[phaseLabel.textContent, digital.offsetWidth, phaseTimer.offsetWidth]"),['Concluído',0,0]);
+  display.web.send('timer-command',{type:'reset'});
+  check('Volta à tela de espera',await display.run('waitingLabel.offsetWidth > 0'),true);
   check('Erros de renderização', errors, []);
   assert.equal(failures.length, 0, failures.join('\n'));
 }

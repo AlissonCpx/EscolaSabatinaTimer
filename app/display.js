@@ -17,6 +17,9 @@ const arcsGroup = document.getElementById('arcs-group');
 const glowGroup = document.getElementById('glow-group');
 const dotsGroup = document.getElementById('dots-group');
 const clockHand = document.getElementById('clock-hand');
+const stage = document.getElementById('stage');
+const stageIndex = document.getElementById('stage-index');
+let shownPhase = -1;
 const phaseLabel = document.getElementById('phase-label');
 const waitingLabel = document.getElementById('waiting-label');
 const progressBar = document.getElementById('progress-bar');
@@ -30,7 +33,7 @@ let playSoundOnEnd = false;
 // Smooth fade for time adjustments
 let fadeTimer = null;
 function smoothFadeUpdate() {
-  if (!showPhaseTimer) return;
+  if (!showPhaseTimer || reducedMotion.matches || document.body.classList.contains('still')) return;
   // Fade out
   phaseTimer.classList.add('fading');
   if (fadeTimer) clearTimeout(fadeTimer);
@@ -135,8 +138,9 @@ function drawArcs() {
 
   active.forEach((phase, i) => {
     const phaseAngle = Timer.arcAngle(phase, i === active.length - 1, endTimestamp - startTimestamp, angleOffset);
-    const startAngle = angleOffset;
-    const endAngle = angleOffset + phaseAngle;
+    const gap = active.length === 1 ? 0 : Math.min(3, phaseAngle * .24);
+    const startAngle = angleOffset + gap;
+    const endAngle = angleOffset + phaseAngle - gap;
 
     if (i === currentPhaseIndex) {
       const glowPath = document.createElementNS('http://www.w3.org/2000/svg', 'path');
@@ -159,7 +163,7 @@ function drawArcs() {
     arcsGroup.appendChild(path);
 
     if (i > 0) {
-      const dotPos = polarToCartesian(CX, CY, R, startAngle);
+      const dotPos = polarToCartesian(CX, CY, R, angleOffset);
       const dot = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
       dot.setAttribute('cx', dotPos.x);
       dot.setAttribute('cy', dotPos.y);
@@ -168,7 +172,7 @@ function drawArcs() {
       dotsGroup.appendChild(dot);
     }
 
-    angleOffset = endAngle;
+    angleOffset += phaseAngle;
   });
 
   const endDotPos = polarToCartesian(CX, CY, R, 360);
@@ -180,16 +184,22 @@ function drawArcs() {
   dotsGroup.appendChild(endDot);
 }
 
+const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
 const digital = document.getElementById('digital');
 function updateDisplay() {
   if (!isRunning) return;
   const now = pausedAt ?? Date.now();
   const duration = endTimestamp - startTimestamp;
   const elapsed = Math.max(0, now - startTimestamp);
-  const visual = Timer.visualEnd(endTimestamp, transition, now) - startTimestamp;
+  const visual = document.body.classList.contains('still') || reducedMotion.matches
+    ? duration : Timer.visualEnd(endTimestamp, transition, now) - startTimestamp;
   const angle = Math.min(elapsed / visual, 1) * 360;
   clockHand.setAttribute('transform', `rotate(${angle} ${CX} ${CY})`);
-  digital.textContent = Timer.format(duration - elapsed);
+  const formatted = Timer.format(duration - elapsed);
+  if (digital.textContent !== formatted) {
+    digital.textContent = formatted;
+    digital.classList.toggle('long', formatted.length > 5);
+  }
   const active = getActivePhases();
   const info = Timer.position(active, elapsed, duration);
   if (info.index !== currentPhaseIndex) {
@@ -199,15 +209,27 @@ function updateDisplay() {
   }
   if (elapsed >= duration) return concludeSession();
   progressBar.style.width = (info.progress * 100) + '%';
-  phaseTimer.textContent = showPhaseTimer ? Timer.format(info.remaining) : '';
+  const countdown = showPhaseTimer ? Timer.format(info.remaining) : '';
+  if (phaseTimer.textContent !== countdown) phaseTimer.textContent = countdown;
 }
 
 function updatePhaseLabel() {
   const active = getActivePhases();
   if (currentPhaseIndex >= 0 && currentPhaseIndex < active.length) {
     phaseLabel.textContent = active[currentPhaseIndex].name;
-    phaseLabel.style.color = Appearance.legible(active[currentPhaseIndex].color);
-    phaseTimer.style.color = progressBar.style.backgroundColor = phaseLabel.style.color;
+    const color = Appearance.legible(active[currentPhaseIndex].color);
+    progressBar.style.backgroundColor = color;
+    phaseTimer.style.color = 'color-mix(in srgb,' + color + ' 70%, currentColor)';
+    stageIndex.textContent = 'ETAPA ' + (currentPhaseIndex + 1) + ' DE ' + active.length;
+    if (shownPhase !== currentPhaseIndex) {
+      shownPhase = currentPhaseIndex;
+      progressBar.style.transition = 'none';
+      progressBar.style.width = '0%';
+      stage.classList.remove('entering');
+      void stage.offsetWidth;
+      stage.classList.add('entering');
+      progressBar.style.transition = '';
+    }
     phaseLabel.classList.add('visible');
     waitingLabel.style.display = 'none';
   } else {
@@ -218,9 +240,10 @@ function updatePhaseLabel() {
 function concludeSession() {
   isRunning = false;
   if (animFrameId) cancelAnimationFrame(animFrameId);
+  shownPhase = -1;
   document.body.classList.add('concluded');
   phaseLabel.textContent = 'Concluído';
-  phaseLabel.style.color = Appearance.legible('#F5C842');
+  phaseLabel.style.color = '';
   phaseLabel.classList.add('visible');
   waitingLabel.style.display = 'none';
   progressBar.style.width = '100%';
@@ -258,15 +281,15 @@ function resetDisplay() {
   progressBar.style.width = '0%';
   phaseTimer.textContent = '';
   document.body.classList.remove('concluded');
+  document.body.classList.add('waiting');
+  document.getElementById('clock-container').classList.remove('reveal');
+  shownPhase = -1;
 }
 
 function receive(command) {
   if (command.appearance) Appearance.apply(command.appearance);
   if (command.type === 'style') {
     if (isRunning) { updatePhaseLabel(); updateDisplay(); }
-    else if (document.body.classList.contains('concluded')) {
-      phaseLabel.style.color = phaseTimer.style.color = Appearance.legible('#F5C842');
-    }
     return;
   }
   if (command.type === 'reset') {
@@ -282,7 +305,8 @@ function receive(command) {
   if ((pausedAt ?? Date.now()) >= endTimestamp || window !== window.top) playSoundOnEnd = false;
   isRunning = true;
   currentPhaseIndex = -1;
-  document.body.classList.remove('concluded');
+  document.body.classList.remove('concluded', 'waiting');
+  document.getElementById('clock-container').classList.add('reveal');
   phaseTimer.hidden = !showPhaseTimer;
   if (command.reason === 'adjust') smoothFadeUpdate();
   if (isPaused) updateDisplay();

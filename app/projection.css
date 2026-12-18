@@ -1,71 +1,109 @@
-[hidden] { display: none !important; }
-body { gap: 1.6vmin; line-height: 1.2; padding: 2vmin; }
-#header, #phase-label, #waiting-label, #progress-container, #phase-timer {
-  margin: 0;
-  min-height: 0;
-  flex: none;
+* { box-sizing:border-box }
+[hidden] { display:none!important }
+body {
+  margin:0; height:100vh; padding:3.8vmin 2vmin; overflow:hidden;
+  display:flex; flex-direction:column; align-items:center; justify-content:center;
+  gap:2.5vmin; user-select:none; cursor:none;
+  background:#080c14; color:white; text-align:center;
+  font:500 3vmin/1.18 Inter,sans-serif;
+  --gold:#ffdfa7; --ink:#f7f8ff; --shade:#090f20;
 }
-#header { max-width: 95vw; gap: 1.8vmin; opacity: .84; }
-#header img { height: 5vmin; opacity: 1; }
-#header-text, #waiting-label { color: inherit; text-align: center; }
+.light { --gold:#74410c; --ink:#152138; --shade:#fffaf1 }
+#landscape,#dawn,#veil {position:fixed;inset:0;width:100%;height:100%;z-index:-1;pointer-events:none}
+body:not(.scenic) :is(#landscape,#dawn,#veil) {display:none}
+#dawn {
+  background:radial-gradient(ellipse 44% 55% at 15% 62%,#ffb67745,transparent 74%);
+  animation:sunlight 26s ease-in-out infinite alternate;
+}
+#veil {
+  background:radial-gradient(ellipse 39% 92% at 50% 79%,color-mix(in srgb,var(--shade) 89%,transparent),transparent),
+    linear-gradient(0deg,color-mix(in srgb,var(--shade) 55%,transparent),transparent 32%);
+}
+#header {
+  display:flex;align-items:center;justify-content:center;gap:1.9vmin;
+  max-width:90vw;flex:none;color:inherit;
+}
+#header img {width:5.7vmin;filter:brightness(0) invert(1);opacity:.91}
+.light #header img {filter:none}
 #header-text {
-  font-size: calc(3.2vmin * var(--titleSize));
-  font-weight: 500; letter-spacing: .14em;
-  overflow-wrap: anywhere;
+  font-size:calc(3.1vmin * var(--titleSize));letter-spacing:.19em;font-weight:560;
+  text-wrap:balance;overflow-wrap:anywhere;
 }
-#waiting-label { font-size: 4vmin; opacity: .65; }
 #clock-container {
-  width: min(94vw, calc(59vmin * var(--clockSize)));
-  height: calc(59vmin * var(--clockSize));
-  min-height: 0;
-  display: grid;
-  place-items: center;
-  container-type: size;
+  position:relative;display:grid;place-items:center;
+  width: min(95vw,calc(59vmin * var(--clockSize)));
+  height:calc(59vmin * var(--clockSize));min-height:0;
+  container-type:size;
 }
-#clock-svg, #digital { grid-area: 1 / 1; }
-#clock-svg { position: absolute; inset: 0; }
-.center-circle { fill: var(--background); }
-.center-dot, #clock-hand-tip, .phase-dot { fill: currentColor; }
-#clock-hand-line { stroke: currentColor; }
-.track-ring, .inner-ring { stroke: currentColor; opacity: .12; }
-.phase-arc { opacity: .32; }
-.phase-arc.active { opacity: 1; }
-.phase-arc.completed { opacity: .1; }
+#clock-svg,#digital {grid-area:1/1}
+#clock-svg {position:absolute;inset:0;width:100%;height:100%;fill:none;overflow:visible}
+.ticks,.major,.track-ring,.inner-ring {stroke:currentColor}
+.ticks {stroke-width:5;stroke-dasharray:.12 .88;opacity:.4}
+.major {stroke-width:10;stroke-dasharray:.11 4.89;opacity:.78}
+.track-ring {opacity:.08;stroke-width:12}
+.inner-ring {stroke-width:.65;opacity:.18}
+.dial-face {fill:var(--background);opacity:.27}
+.phase-arc,.phase-glow {stroke-linecap:round}
+.phase-arc {stroke-width:12;opacity:.65;transition:opacity 1s ease}
+.phase-arc.active {stroke-width:16;opacity:1}
+.phase-arc.completed {opacity:.24}
+.phase-glow {stroke-width:19;opacity:.22}
+.phase-dot {fill:currentColor;opacity:.65}
+#clock-hand-line {stroke:currentColor;stroke-width:2.8;stroke-linecap:round}
+#ring-marker,.center-circle {fill:var(--ink);stroke:var(--background);stroke-width:3.5}
+.center-dot {fill:var(--background)}
 #digital {
-  font: 600 15cqmin / 1 'Inter', sans-serif;
-  font-variant-numeric: tabular-nums;
-  letter-spacing: -.04em;
-  position: relative;
+  position:relative; font-size:18cqmin; font-weight:590; letter-spacing:-.055em;
+  font-variant-numeric:tabular-nums; line-height:1.12;
 }
+#digital.long {font-size:13cqmin}
 #digital::after {
-  content: 'TEMPO TOTAL RESTANTE';
-  display: block; text-align: center;
-  font: 500 2.6cqmin / 2 'Inter', sans-serif;
-  letter-spacing: .15em; opacity: .7;
+  display:block; content:'TEMPO TOTAL RESTANTE'; font-size:3cqmin; font-weight:530;
+  letter-spacing:.16em;opacity:.77;margin-top:1.7cqmin;
 }
-[data-mode="analog"] #digital,
-[data-mode="digital"] #clock-svg,
-[data-mode="analog"] #ring-marker,
-[data-mode="ring"] :is(#clock-hand-line, #clock-hand-tip, .center-circle, .center-dot) { display: none; }
-[data-mode="digital"] #clock-container { width: 94vw; height: calc(32vmin * var(--clockSize)); }
-[data-mode="digital"] #digital { font-size: min(69cqh, 18cqw); }
-[data-mode="digital"] #digital::after { font-size: 9cqh; }
-#phase-label {
-  font-size: calc(6.4vmin * var(--phaseSize));
-  max-width: 96vw; overflow-wrap: anywhere;
-  display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2;
-  overflow: hidden;
+[data-mode=analog] #digital, [data-mode=digital] #clock-svg,
+[data-mode=ring] :is(#clock-hand-line,.center-circle,.center-dot) {display:none}
+[data-mode=digital] #clock-container {width:94vw;height:calc(36vmin * var(--clockSize))}
+[data-mode=digital] #digital {font-size:min(70cqh,22cqw)}
+[data-mode=digital] #digital.long {font-size:min(70cqh,16cqw)}
+[data-mode=digital] #digital::after {font-size:8cqh;margin-top:3cqh}
+#stage {flex:none;display:flex;flex-direction:column;align-items:center;gap:1.65vmin;max-width:96vw}
+#stage-index {
+  display:flex;align-items:center;gap:1.9vmin;letter-spacing:.2em;
+  font-size:2.05vmin;font-weight:630;color:var(--gold);
 }
-#phase-label:empty, #phase-timer:empty { display: none; }
-#progress-container {
-  background: color-mix(in srgb, currentColor 17%, transparent);
-  width: min(52vmin, 75vw); height: .75vmin;
+#stage-index::before,#stage-index::after {
+  content:'';width:6vmin;height:1px;background:linear-gradient(90deg,transparent,currentColor)
 }
+#stage-index::after {transform:rotate(180deg)}
+#phase-label,#waiting-label {
+  font:550 calc(6.7vmin * var(--phaseSize))/1.17 Poppins,sans-serif;
+  letter-spacing:-.025em; text-wrap:balance; color:inherit;
+  max-width:94vw;overflow-wrap:anywhere;display:-webkit-box;-webkit-box-orient:vertical;
+  -webkit-line-clamp:2;overflow:hidden;
+}
+body:not(.light) :is(#phase-label,#phase-timer,#waiting-label,#digital) {text-shadow:0 .3vmin 2.4vmin #03071d55}
+#progress-container {width:min(48vmin,68vw);height:.65vmin;border-radius:2vmin;overflow:hidden;background:color-mix(in srgb,currentColor 20%,transparent)}
+#progress-bar {height:100%;width:0;border-radius:inherit;transition:width .4s linear,background-color .9s}
 #phase-timer {
-  font-size: calc(5.5vmin * var(--countdownSize));
-  font-variant-numeric: tabular-nums;
+  font:580 calc(5.9vmin * var(--countdownSize))/1.1 Inter,sans-serif;
+  font-variant-numeric:tabular-nums;letter-spacing:.015em;transition:opacity .4s,color .85s;
 }
-#esc-hint { font-size: 1.4vmin; color: inherit; opacity: .22; }
-
-#ring-marker { fill: currentColor; stroke: var(--background); stroke-width: 3; }
-#progress-bar { min-width: 0; }
+#phase-timer.fading {opacity:.44}
+#phase-timer:empty,#stage-index:empty,#sunrise,.waiting #stage,
+.concluded :is(#phase-timer,#progress-container,#stage-index),
+:is(.waiting,.concluded) #clock-container :is(#clock-svg,#digital) {display:none}
+:is(.waiting,.concluded) #clock-container {width:40vmin;height:20vmin;margin:4vmin 0}
+:is(.waiting,.concluded) #sunrise {display:block;width:100%;height:100%;color:var(--gold)}
+#waiting-label,.concluded #phase-label {font-weight:400;letter-spacing:-.02em}
+#stage.entering,#waiting-label,#sunrise {animation:arrive 1.1s ease-out both}
+@keyframes arrive {from {opacity:0;transform:translateY(1.1vmin)} to {opacity:1;transform:none}}
+@keyframes sunlight {from {opacity:.32;transform:translateX(-2%)} to {opacity:.92;transform:translateX(2%)}}
+#clock-container.reveal {animation:arrive 1.15s ease-out both}
+body.still *,body.still *::after {animation:none!important;transition:none!important}
+@media (prefers-reduced-motion:reduce) {
+  *,*::after {animation:none!important;transition:none!important}
+}
+@media (max-aspect-ratio:1/1) {
+  #clock-container {width:min(95vw,calc(78vmin * var(--clockSize)));height:calc(78vmin * var(--clockSize))}
+}

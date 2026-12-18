@@ -17,15 +17,19 @@ O padrão é de 10 minutos para Confraternização, 30 para Estudo da Lição e 
 1. Selecione o monitor do culto no topo do painel. Basta manter o aplicativo aberto ou minimizado. Não é preciso clicar em **Projetar** nem iniciar o relógio.
 2. Clique em **Mostrar aviso** ou pressione **Ctrl + Y**. O canto da tela escolhida mostra barras animadas e a frase “Um pouco de silêncio, por favor”.
 3. Conforme a igreja se aquieta, pressione **−**. Se precisar subir o nível, use **+**. Também há dois botões ao lado das barras no painel.
-4. Ao chegar a zero, a mensagem “Obrigado pelo silêncio!” aparece por cinco segundos e desaparece suavemente. O botão **Agradecer** faz isso de imediato. Para retirar sem agradecer, clique em **Ocultar aviso**.
+4. Ao chegar ao nível 3 de 10, a mensagem “Obrigado pelo silêncio!” aparece por cinco segundos e desaparece suavemente. Pressione o atalho novamente ou clique em **Agradecer** para iniciar a mesma despedida em qualquer nível. As barras continuam se movendo suavemente até o aviso desaparecer. Para retirar sem agradecer, clique em **Ocultar aviso**.
 
-A simulação tem dez níveis e não usa microfone. As barras do painel permitem preparar o nível antes de exibir o aviso. A janela transparente deixa os cliques passarem para a apresentação. O aviso aparece em um monitor por vez.
+A escala vai até 10 e começa em 8. O operador reduz o nível manualmente. A animação varia sozinha e não usa microfone. As barras do painel permitem preparar o nível antes de exibir o aviso. A janela transparente deixa os cliques passarem para a apresentação. O aviso aparece em um monitor por vez.
 
 Para mudar o atalho, clique em **Ctrl + Y** ao lado de Pedido de silêncio, pressione a combinação desejada e clique em **Salvar**. Use Ctrl ou Alt e uma letra, com Shift se desejar. A preferência fica salva no computador. O atalho é global e fica reservado pelo aplicativo enquanto ele estiver aberto. Se você usa Ctrl + Y para refazer edições em outros programas, escolha outra combinação. As teclas + e − ficam reservadas apenas enquanto as barras estiverem visíveis. Se o Windows recusar uma combinação, o painel avisa.
 
 Antes do culto, teste com o programa de apresentação. Se um vídeo em tela cheia exclusiva cobrir o aviso, use uma janela maximizada ou tela cheia sem bordas.
 
 ## Aparência
+
+Antes do início aparece “Começaremos em breve”. Durante a sessão, a projeção mostra a etapa atual e sua posição na sequência. Ao final, o relógio dá lugar à mensagem “Concluído”.
+
+Em **Aparência**, desmarque **Paisagem** para usar apenas a cor de fundo escolhida. Desmarque **Animações** para retirar o movimento da luz e as transições decorativas do relógio. Os números e o ponteiro continuam acompanhando a contagem.
 
 - **Analógico** mostra o ponteiro e os arcos coloridos.
 - **Digital** destaca o tempo total restante em números grandes.
@@ -43,7 +47,7 @@ As preferências são locais. As fontes Inter e Poppins acompanham o aplicativo 
 | --- | --- |
 | Espaço | Iniciar, pausar ou retomar |
 | ← / → | Remover ou adicionar 5 minutos |
-| Ctrl + Y | Mostrar ou ocultar o pedido de silêncio |
+| Ctrl + Y | Mostrar o pedido de silêncio ou encerrar agradecendo |
 | − / + | Ajustar o nível do aviso visível |
 | Esc | Fechar a personalização ou a projeção |
 

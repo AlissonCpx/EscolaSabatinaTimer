@@ -41,12 +41,20 @@ app.once('browser-window-created',(_,panel)=>{
       assert.equal(await status(),'8');
       assert.ok(panel.isMinimized());
       console.log('OK Ajustes com painel minimizado');
-      for(let i=0;i<8;i++){keys.get('-')();await wait(70)}
-      assert.equal(await status(),'0');
+      for(let i=0;i<5;i++){keys.get('-')();await wait(70)}
+      assert.equal(await status(),'3');
       assert.ok(!globalShortcut.isRegistered('-'));
       await until(()=>!notice.isVisible());
       assert.ok(panel.isMinimized());
       console.log('OK Agradecimento encerra sem restaurar painel');
+      keys.get('Ctrl+Y')();
+      await until(()=>notice.isVisible());
+      await wait(400);
+      keys.get('Ctrl+Y')();
+      await until(()=>!globalShortcut.isRegistered('numadd'));
+      assert.equal(await status(),'3');
+      await until(()=>!notice.isVisible());
+      console.log('OK Atalho agradece e fecha automaticamente');
       app.quit();
     }catch(error){console.error(error);app.exit(1)}
   });

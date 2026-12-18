@@ -34,7 +34,7 @@
 #designer #scales label { display: grid; grid-template-columns: 28% 1fr 44px; }
 #scales input { width: 100%; padding: 0; }
 #scales output { color: #b7dfff; text-align: right; font-variant-numeric: tabular-nums; }
-#designer .checks { gap: 20px; }
+#designer .checks { gap: 12px; display:grid; grid-template-columns:1fr 1fr; }
 #designer footer { border-top: 1px solid #304059; }
 #designer #apply-style { background: #8acaff; color: #0b1e37; font-weight: 600; }
 #designer #restore-style { color: #b7dfff; background: transparent; border-color: transparent; }

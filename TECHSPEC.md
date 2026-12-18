@@ -11,6 +11,7 @@
 | designer.js e designer.css | Formulário de aparência e prévia isolada |
 | appearance.js e projection.css | Validação das preferências, contraste e layout responsivo |
 | display.html e display.js | Projeção, arcos SVG, contagem e acorde final via Web Audio |
+| landscape.js | Desenho do céu e das montanhas no canvas, atualizado em mudanças de tamanho ou tema |
 | fonts.css | Fontes locais fornecidas pelo Fontsource |
 
 Ao criar um arquivo de execução, confira a lista build.files em package.json. Os testes ficam fora do pacote.
@@ -41,7 +42,7 @@ O processo principal registra o atalho global com globalShortcut, envia os coman
 
 No Windows, npm run test:overlay verifica a janela nativa e o registro de atalhos. O teste mostra o aviso brevemente no monitor principal e requer que as teclas estejam livres.
 
-A animação em quiet.css usa barras com períodos diferentes e respeita a preferência de movimento reduzido. O indicador não lê áudio. ResizeObserver verifica se a etapa ocupa o canto inferior e pode transferir o aviso para cima.
+quiet.js varia a altura das barras enquanto o aviso está ativo. O nível é manual e a animação respeita a preferência de movimento reduzido. Ao reduzir até 3 ou ao repetir o atalho, o painel inicia cinco segundos de agradecimento com as barras em nível baixo. Ocultar pelo painel continua disponível para interrupção imediata. O indicador não lê áudio. ResizeObserver verifica se a etapa ocupa o canto inferior e pode transferir o aviso para cima.
 
 ## Persistência
 

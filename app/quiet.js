@@ -7,15 +7,33 @@
   const meter = $('div.wave');
   const notice = $('#notice');
   const count = 40;
+  const calm = 3;
+  const initial = 8;
+  const thanksDuration = 5000;
   for (let i = 0; i < count; i++) {
     const bar = document.createElement('i');
-    bar.style.setProperty('--height', (36 + 55 * Math.abs(Math.sin(i * 2.6) * Math.cos(i * .39))) + '%');
-    bar.style.setProperty('--speed', (1.05 + (i * 13 % 11) * .09) + 's');
-    bar.style.animationDelay = -(i * .47) + 's';
     meter.appendChild(bar);
   }
 
+  // A slowly varying envelope and small local differences suggest voices
+  // settling down. Only the operator can change the actual level.
+  let sampleTimer;
+  function animate() {
+    const strength = .56 + Math.random() * .44;
+    let wave = Math.random();
+    for (const bar of meter.children) {
+      wave = .36 * wave + .64 * Math.random();
+      bar.style.setProperty('--height', (24 + 78 * wave * strength) + '%');
+    }
+    sampleTimer = setTimeout(animate, 155 + Math.random() * 165);
+  }
+
   function draw(level, active) {
+    clearTimeout(sampleTimer);
+    if (active && !matchMedia('(prefers-reduced-motion: reduce)').matches) animate();
+    else Array.from(meter.children).forEach((bar,i) => {
+      bar.style.setProperty('--height', (42 + 44 * Math.abs(Math.sin(i * 2.6) * Math.cos(i * .39))) + '%');
+    });
     meter.classList.toggle('moving', active);
     meter.setAttribute('aria-valuenow', level);
     meter.style.setProperty('--amplitude', .2 + .08 * level);
@@ -57,10 +75,10 @@
       const remaining = until - Date.now();
       const show = mode === 'active' || (thanks && remaining > 0);
       notice.classList.toggle('visible', show);
-      if (!show) { meter.classList.remove('moving'); return; }
+      if (!show) { clearTimeout(sampleTimer); meter.classList.remove('moving'); return; }
       notice.classList.toggle('thanks', thanks);
       notice.querySelector('span').textContent = thanks ? 'Obrigado pelo silêncio!' : 'Um pouco de silêncio, por favor';
-      draw(level, !thanks);
+      draw(level, true);
       position();
       if (thanks) expiry = setTimeout(() => notice.classList.remove('visible'), remaining);
     });
@@ -72,7 +90,7 @@
   const saved = localStorage.getItem(storage);
   const valid = /^(Ctrl( \+ Alt)?|Alt)( \+ Shift)? \+ [A-Z]$/;
   let shortcut = valid.test(saved) ? saved : defaultKey;
-  let mode = 'hidden', level = 8, until = 0, expiry;
+  let mode = 'hidden', level = initial, until = 0, expiry;
   const toggle = $('#toggle-quiet');
   const finish = $('#finish-quiet');
   const dialog = $('#keys');
@@ -86,11 +104,11 @@
     toggle.querySelector('span').textContent = shown ? 'Ocultar aviso' : 'Mostrar aviso';
     toggle.setAttribute('aria-pressed', shown);
     finish.hidden = !active;
-    $('#quieter').disabled = mode === 'thanks' || (!active && level === 1);
+    $('#quieter').disabled = mode === 'thanks' || (!active && level <= calm + 1);
     $('#louder').disabled = mode === 'thanks' || level === 10;
     $('#shortcut span').textContent = shortcut;
     if (!shown) hint.textContent = 'Funciona sobre outros programas, mesmo sem projetar.';
-    else if (active) hint.textContent = 'Aviso visível · Nível ' + level + ' de 10. Use − para reduzir.';
+    else if (active) hint.textContent = 'Nível ' + level + ' de 10 · Ao chegar a ' + calm + ', o aviso agradece.';
     else hint.textContent = 'Agradecimento na tela por 5 segundos.';
   }
 
@@ -99,10 +117,10 @@
     mode = next;
     until = 0;
     if (mode === 'thanks') {
-      level = 0;
-      until = Date.now() + 5000;
-      expiry = setTimeout(() => update('hidden'), 5000);
-    } else if (mode === 'hidden' && !level) level = 8;
+      level = calm;
+      until = Date.now() + thanksDuration;
+      expiry = setTimeout(() => update('hidden'), thanksDuration);
+    } else if (mode === 'hidden' && level <= calm) level = initial;
     paint();
     sync();
   }
@@ -113,13 +131,15 @@
 
   function change(delta) {
     if (mode === 'thanks') return;
-    level = Math.min(10, Math.max(mode === 'active' ? 0 : 1, level + delta));
-    update(level === 0 ? 'thanks' : mode);
+    level = Math.min(10, Math.max(mode === 'active' ? calm : calm + 1, level + delta));
+    update(level <= calm ? 'thanks' : mode);
   }
 
   function handle(key, global = false) {
     if (!global && document.querySelector('dialog[open]')) return false;
-    if (key === shortcut) toggle.click();
+    if (key === shortcut) {
+      if (mode !== 'thanks') update(mode === 'active' ? 'thanks' : 'active');
+    }
     else if (mode === 'active' && (key === '-' || key === '+')) change(key === '-' ? -1 : 1);
     else return false;
     return true;

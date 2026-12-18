@@ -1,238 +1,57 @@
 <!DOCTYPE html>
-<!--
-  Escola Sabatina Timer — Projection Display
-  @author Alisson Andrade
-  @license MIT
--->
 <html lang="pt-BR">
 <head>
   <meta charset="UTF-8">
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self'">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Escola Sabatina — Display</title>
+  <title>Escola Sabatina — Projeção</title>
   <link rel="stylesheet" href="fonts.css">
-  <style>
-    * { margin: 0; padding: 0; box-sizing: border-box; }
-
-    body {
-      background: #080c14;
-      color: #e0e0e0;
-      font-family: 'Poppins', sans-serif;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      height: 100vh;
-      overflow: hidden;
-      user-select: none;
-      cursor: none;
-    }
-
-    /* Header */
-    #header {
-      display: flex;
-      align-items: center;
-      gap: 1rem;
-      margin-bottom: 1.5rem;
-      opacity: 0.7;
-    }
-
-    #header img {
-      height: clamp(2rem, 4vw, 3.5rem);
-      width: auto;
-      opacity: 0.6;
-    }
-
-    #header-text {
-      font-size: clamp(1rem, 2.5vw, 1.8rem);
-      font-weight: 300;
-      letter-spacing: 0.2em;
-      color: rgba(255,255,255,0.4);
-    }
-
-    #clock-container {
-      position: relative;
-      width: min(60vh, 60vw);
-      height: min(60vh, 60vw);
-    }
-
-    #clock-svg {
-      width: 100%;
-      height: 100%;
-    }
-
-    .track-ring {
-      fill: none;
-      stroke: rgba(255,255,255,0.03);
-      stroke-width: 22;
-    }
-
-    .phase-arc {
-      fill: none;
-      stroke-width: 22;
-      stroke-linecap: round;
-      opacity: 0.15;
-      transition: opacity 0.8s ease, stroke-width 0.8s ease;
-    }
-    .phase-arc.active {
-      opacity: 0.95;
-      stroke-width: 24;
-    }
-    .phase-arc.completed {
-      opacity: 0.06;
-    }
-
-    .phase-glow {
-      fill: none;
-      stroke-width: 44;
-      stroke-linecap: round;
-      opacity: 0;
-      transition: opacity 0.8s ease;
-    }
-    .phase-glow.active {
-      opacity: 0.12;
-    }
-
-    .inner-ring {
-      fill: none;
-      stroke: rgba(255,255,255,0.04);
-      stroke-width: 1;
-    }
-
-    .center-circle {
-      fill: #080c14;
-      stroke: rgba(255,255,255,0.06);
-      stroke-width: 1.5;
-    }
-
-    .center-dot {
-      fill: rgba(255,255,255,0.8);
-    }
-
-    #clock-hand-line {
-      stroke: rgba(255,255,255,0.85);
-      stroke-width: 2.5;
-      stroke-linecap: round;
-    }
-    #clock-hand-tip {
-      fill: rgba(255,255,255,0.9);
-    }
-
-    .phase-dot {
-      fill: rgba(255,255,255,0.15);
-      transition: fill 0.6s ease;
-    }
-
-    #phase-label {
-      font-family: 'Poppins', sans-serif;
-      font-size: clamp(2rem, 5vw, 4rem);
-      font-weight: 600;
-      letter-spacing: 0.04em;
-      text-align: center;
-      margin-top: 1.5rem;
-      opacity: 0;
-      transition: opacity 0.6s ease, color 0.6s ease;
-      min-height: 3rem;
-    }
-    #phase-label.visible { opacity: 1; }
-
-    #progress-container {
-      width: min(35vh, 35vw);
-      height: 5px;
-      background: rgba(255,255,255,0.06);
-      border-radius: 3px;
-      margin-top: 1rem;
-      overflow: hidden;
-    }
-    #progress-bar {
-      height: 100%;
-      width: 0%;
-      border-radius: 2px;
-      transition: width 0.3s linear, background-color 0.6s ease;
-    }
-
-    #phase-timer {
-      font-family: 'Inter', sans-serif;
-      font-size: clamp(2rem, 4.5vw, 3.5rem);
-      font-weight: 500;
-      letter-spacing: 0.1em;
-      color: rgba(255,255,255,0.55);
-      text-align: center;
-      margin-top: 0.8rem;
-      min-height: 3rem;
-      transition: color 0.6s ease, opacity 0.3s ease;
-    }
-    #phase-timer.fading { opacity: 0; }
-
-    @keyframes soft-pulse {
-      0%, 100% { opacity: 0.06; }
-      50% { opacity: 0.2; }
-    }
-    .concluded .track-ring {
-      animation: soft-pulse 3s ease-in-out infinite;
-    }
-    .concluded #phase-label {
-      opacity: 1;
-      color: #F5C842;
-    }
-
-    #waiting-label {
-      font-family: 'Poppins', sans-serif;
-      font-size: clamp(1.2rem, 2.5vw, 2rem);
-      font-weight: 300;
-      color: rgba(255,255,255,0.12);
-      text-align: center;
-      margin-top: 1.5rem;
-      letter-spacing: 0.15em;
-    }
-
-    #esc-hint {
-      position: fixed;
-      bottom: 1rem;
-      right: 1rem;
-      font-size: 0.7rem;
-      color: rgba(255,255,255,0.08);
-      font-family: 'Inter', sans-serif;
-    }
-  </style>
   <link rel="stylesheet" href="projection.css">
 </head>
-<body>
-  <div id="header">
-    <img src="logo.png" alt="" />
+<body class="waiting">
+  <canvas aria-hidden="true" id="landscape"></canvas>
+  <div aria-hidden="true" id="dawn"></div>
+  <div aria-hidden="true" id="veil"></div>
+  <header id="header">
+    <img src="logo.png" alt="">
     <span id="header-text">ESCOLA SABATINA</span>
-  </div>
-
+  </header>
   <div id="clock-container">
-    <svg id="clock-svg" viewBox="0 0 400 400">
+    <svg id="clock-svg" viewBox="0 0 400 400" aria-hidden="true">
       <defs id="svg-defs"></defs>
-
-      <circle class="track-ring" cx="200" cy="200" r="170" />
-      <circle class="inner-ring" cx="200" cy="200" r="147" />
+      <circle class="dial-face" cx="200" cy="200" r="156"/>
+      <circle class="ticks" cx="200" cy="200" r="188" pathLength="120"/>
+      <circle class="major" cx="200" cy="200" r="188" pathLength="60"/>
+      <circle class="track-ring" cx="200" cy="200" r="170"/>
+      <circle class="inner-ring" cx="200" cy="200" r="146"/>
       <g id="glow-group" transform="rotate(-90 200 200)"></g>
       <g id="arcs-group" transform="rotate(-90 200 200)"></g>
       <g id="dots-group" transform="rotate(-90 200 200)"></g>
-      <circle class="center-circle" cx="200" cy="200" r="24" />
-      <circle class="center-dot" cx="200" cy="200" r="3.5" />
       <g id="clock-hand">
-        <circle id="ring-marker" cx="200" cy="30" r="8" />
-        <line id="clock-hand-line" x1="200" y1="200" x2="200" y2="48" />
-        <circle id="clock-hand-tip" cx="200" cy="48" r="3" />
+        <line id="clock-hand-line" x1="200" y1="218" x2="200" y2="39"/>
+        <circle id="ring-marker" cx="200" cy="30" r="9"/>
       </g>
+      <circle class="center-circle" cx="200" cy="200" r="11"/>
+      <circle class="center-dot" cx="200" cy="200" r="4.5"/>
     </svg>
     <div id="digital">--:--</div>
+    <svg id="sunrise" viewBox="0 0 200 100" aria-hidden="true">
+      <g fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round">
+        <path d="M54 73a46 46 0 0 1 92 0M10 73h180M40 84h120M71 95h58"/>
+        <path d="M100 3v12M65 12l6 11m-31 15 11 6m84-32-6 11m31 15-11 6"/>
+      </g>
+    </svg>
   </div>
-
-  <div id="phase-label"></div>
-  <div id="waiting-label">Aguardando início...</div>
-  <div id="progress-container">
-    <div id="progress-bar"></div>
+  <div id="waiting-label">Começaremos em breve</div>
+  <div id="stage">
+    <div id="stage-index"></div>
+    <div id="phase-label"></div>
+    <div id="progress-container"><div id="progress-bar"></div></div>
+    <div id="phase-timer"></div>
   </div>
-  <div id="phase-timer"></div>
-
-
   <script src="appearance.js"></script>
   <script src="timer.js"></script>
+  <script src="landscape.js"></script>
   <script src="display.js"></script>
 </body>
 </html>
