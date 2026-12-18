@@ -7,10 +7,15 @@ const os = require('node:os');
 const profile = fs.mkdtempSync(path.join(os.tmpdir(), 'sabatina-test-'));
 app.setPath('userData', profile);
 const errors = [];
-let state, quiet, target, operator;
+let state, quiet, target, operator, label;
+ipcMain.handle('quiet-shortcut', (_, key) => key !== 'Ctrl + J');
+ipcMain.on('quiet-label', (_, rect) => {
+  label = rect;
+  if (quiet) target?.send('quiet-state', {...quiet,label});
+});
 ipcMain.on('quiet-state', (_, next) => {
   quiet = next;
-  target?.send('quiet-state', next);
+  target?.send('quiet-state', {...next,label});
 });
 ipcMain.on('quiet-key', (_, key) => operator.send('quiet-key', key));
 ipcMain.handle('get-displays', () => [
@@ -63,11 +68,18 @@ async function test() {
     await new Promise(resolve => setTimeout(resolve, 800));
     fs.writeFileSync(path.join(process.env.SCREENSHOTS, name + '.png'), (await page.web.capturePage()).toPNG());
   };
-  target = display.web;
+  const overlay = await page('overlay');
+  target = overlay.web;
   operator = panel.web;
   await run("estimate()");
   await capture(panel, 'home');
-  await run("click('#btn-open-display')");
+  panel.web.send('quiet-key','Ctrl + Y');
+  check('Sem projeção e sem cronômetro', await run('[displayOpen,isRunning,document.querySelector("#toggle-quiet").getAttribute("aria-pressed")]'), [false,false,'true']);
+  check('Monitor secundário escolhido',quiet.monitor,2);
+  check('Janela independente visível',await overlay.run("document.querySelector('#notice').classList.contains('visible')"),true);
+  await run("edit('#monitor-select','1')");
+  check('Mover aviso para a tela principal',quiet.monitor,1);
+  await run("click('#toggle-quiet');edit('#monitor-select','2');click('#btn-open-display')");
   await run("click('#btn-start'); now += 600000; updatePreview(); click('#btn-pause'); now += 120000");
   check('Etapa concluída travada', await run("document.querySelector('.phase-minutes-input').disabled"), true);
   await display.run('now += 720000');
@@ -108,18 +120,20 @@ async function test() {
   await run(`window.press = (key,code,ctrlKey=false) => document.body.dispatchEvent(new KeyboardEvent('keydown',{key,code,ctrlKey,bubbles:true})); press('y','KeyY',true)`);
   check('Atalho padrão', quiet.mode, 'active');
   check('Barras no painel', await run("document.querySelectorAll('#quiet .wave i.lit').length"), 32);
-  check('Barras na projeção', await display.run("document.querySelectorAll('#notice .wave i.lit').length"), 32);
+  check('Barras na projeção', await overlay.run("document.querySelectorAll('#notice .wave i.lit').length"), 32);
   await capture(panel, 'operator');
-  await capture(display, 'notice');
+  await capture(overlay, 'notice');
+  overlay.win.setContentSize(800,600);
   display.win.setContentSize(800,600);
   await display.run("phaseLabel.textContent='Momento de confraternização e oração'");
   await display.run("new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(()=>resolve(true))))");
-  check('Aviso não cobre etapa longa',await display.run(`(() => {
+  check('Aviso não cobre etapa longa',await overlay.run(`(() => {
     const a = document.querySelector('#notice').getBoundingClientRect();
-    const b = phaseLabel.getBoundingClientRect();
+    const b = ${JSON.stringify(label)};
     return a.bottom <= b.top || a.top >= b.bottom || a.left >= b.right;
   })()`),true);
   display.win.setContentSize(1280,720);
+  overlay.win.setContentSize(1280,720);
   await display.run("updatePhaseLabel()");
   for (const [w,h] of [[940,650],[800,600],[580,850]]) {
     panel.win.setContentSize(w,h);
@@ -131,13 +145,19 @@ async function test() {
   check('Ajustes por teclado', quiet.level, 7);
   await run("click('#quieter');click('#louder');click('#quieter')");
   check('Ajustes por botão', quiet.level, 6);
-  await run("click('#shortcut');press('k','KeyK',true);click('#keys [value=save]');press('y','KeyY',true)");
+  const settle = () => run("new Promise(resolve=>setTimeout(()=>resolve(true),60))");
+  await run("click('#shortcut');press('j','KeyJ',true);click('#keys [value=save]')");
+  await settle();
+  check('Recusa atalho ocupado',await run("document.querySelector('#keys').open"),true);
+  await run("press('k','KeyK',true);click('#keys [value=save]')");
+  await settle();
+  await run("press('y','KeyY',true)");
   check('Atalho antigo inativo',quiet.mode,'active');
   await run("press('k','KeyK',true)");
   check('Novo atalho oculta',quiet.mode,'hidden');
   await run("press('k','KeyK',true);for(let i=0;i<6;i++)press('-','Minus')");
   check('Agradecimento automático', quiet.mode, 'thanks');
-  await capture(display, 'thanks');
+  await capture(overlay, 'thanks');
   check('Relógio preservado',await run('[isPaused,timeRemaining.textContent]'),[true,'54:00']);
   await run("click('#toggle-quiet');click('#toggle-quiet');click('#finish-quiet')");
   check('Agradecimento por botão',quiet.mode,'thanks');

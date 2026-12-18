@@ -39,17 +39,19 @@
     if (window !== window.top) return;
     let expiry;
     // Move to the upper corner when a large phase name needs the lower one.
-    const label = $('#phase-label');
+    let label;
     function position() {
-      const rect = label.getBoundingClientRect();
+      const rect = label ?? { right: 0, bottom: 0 };
       const margin = Math.min(innerWidth, innerHeight) * .03;
       const overlaps = rect.right + margin * 1.5 > innerWidth - notice.offsetWidth &&
         rect.bottom + margin * 1.5 > innerHeight - notice.offsetHeight;
       notice.classList.toggle('upper', overlaps);
     }
     const observer = new ResizeObserver(position);
-    for (const element of [label, notice, document.body]) observer.observe(element);
-    api.onQuiet(({ mode, level, until }) => {
+    observer.observe(notice);
+    window.addEventListener("resize", position);
+    api.onQuiet(({ mode, level, until, label: rect }) => {
+      label = rect;
       clearTimeout(expiry);
       const thanks = mode === 'thanks';
       const remaining = until - Date.now();
@@ -61,10 +63,6 @@
       draw(level, !thanks);
       position();
       if (thanks) expiry = setTimeout(() => notice.classList.remove('visible'), remaining);
-    });
-    document.addEventListener('keydown', e => {
-      const key = keyName(e);
-      if (key && !e.repeat) api.sendQuietKey(key);
     });
     return;
   }
@@ -91,9 +89,8 @@
     $('#quieter').disabled = mode === 'thanks' || (!active && level === 1);
     $('#louder').disabled = mode === 'thanks' || level === 10;
     $('#shortcut span').textContent = shortcut;
-    if (!shown) hint.textContent = 'Simulação manual, sem usar o microfone.';
-    else if (!displayOpen) hint.textContent = 'Prévia no painel. Clique em Projetar para exibir.';
-    else if (active) hint.textContent = 'Na projeção · Nível ' + level + ' de 10. Use − para reduzir.';
+    if (!shown) hint.textContent = 'Funciona sobre outros programas, mesmo sem projetar.';
+    else if (active) hint.textContent = 'Aviso visível · Nível ' + level + ' de 10. Use − para reduzir.';
     else hint.textContent = 'Agradecimento na tela por 5 segundos.';
   }
 
@@ -107,7 +104,11 @@
       expiry = setTimeout(() => update('hidden'), 5000);
     } else if (mode === 'hidden' && !level) level = 8;
     paint();
-    api.sendQuiet({ mode, level, until });
+    sync();
+  }
+
+  function sync() {
+    api.sendQuiet({ mode, level, until, monitor: selectedDisplayId });
   }
 
   function change(delta) {
@@ -116,8 +117,8 @@
     update(level === 0 ? 'thanks' : mode);
   }
 
-  function handle(key) {
-    if (document.querySelector('dialog[open]')) return false;
+  function handle(key, global = false) {
+    if (!global && document.querySelector('dialog[open]')) return false;
     if (key === shortcut) toggle.click();
     else if (mode === 'active' && (key === '-' || key === '+')) change(key === '-' ? -1 : 1);
     else return false;
@@ -137,9 +138,17 @@
     draft.value = defaultKey;
     $('#key-error').textContent = '';
   };
-  dialog.querySelector('form').onsubmit = event => {
+  dialog.querySelector('form').onsubmit = async event => {
     if (event.submitter.value !== 'save') return;
-    shortcut = draft.value;
+    event.preventDefault();
+    const key = draft.value;
+    if (!await api.setQuietShortcut(key)) {
+      $('#key-error').textContent = 'Atalho ocupado. Escolha outra combinação.';
+      return;
+    }
+    dialog.close();
+    shortcut = key;
+    $('#shortcut').classList.remove('unavailable');
     localStorage.setItem(storage, shortcut);
     paint();
   };
@@ -161,7 +170,17 @@
     if (e.repeat && key === shortcut) e.preventDefault();
     if (!e.repeat && handle(key)) e.preventDefault();
   });
-  api.onQuietKey(handle);
-  window.addEventListener('projectionchange', paint);
+  api.onQuietKey(key => {
+    // A minimized panel can still have the appearance dialog open.
+    if (dialog.open && document.hasFocus()) return;
+    handle(key, true);
+  });
+  api.onQuietWarning(showFeedback);
+  window.addEventListener('projectionchange', sync);
+  api.setQuietShortcut(shortcut).then(ok => {
+    if (ok) return;
+    $('#shortcut').classList.add('unavailable');
+    showFeedback('Atalho ocupado. Clique no atalho para alterar.');
+  });
   update('hidden');
 })();

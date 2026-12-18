@@ -20,7 +20,7 @@
     <h1><svg viewBox="0 0 40 40" width="41" height="41" aria-hidden="true"><path d="M4 16q8-1 16 6 8-7 16-6v13q-9 0-16 6-7-6-16-6Z" fill="#8d9aff"/><path d="M20 22v13M4 22q8-1 16 6 8-7 16-6" fill="none" stroke="#101521" stroke-width="2"/><path d="M13 16a7 7 0 0 1 14 0q-4 1-7 4-3-3-7-4" fill="#fed083"/><path d="M20 2v3M9 6l2 2m20-2-2 2" stroke="#fed083" stroke-width="2.5" stroke-linecap="round"/></svg>Escola Sabatina</h1>
     <div class="project">
       <button id="customize"><svg class="icon palette" aria-hidden="true" viewBox="0 0 24 24"><path d="M12 22a10 10 0 1 1 10-10c0 5-4 4-7 4s2 6-3 6ZM7 11h.1M10 7h.1M15 7h.1M18 11h.1"/></svg> Aparência</button>
-      <label class="monitor"><svg class="icon screen" aria-hidden="true" viewBox="0 0 24 24"><path d="M3 4h18v13H3zM12 17v4M7 21h10"/></svg><select id="monitor-select" aria-label="Tela do projetor"></select></label>
+      <label class="monitor"><svg class="icon screen" aria-hidden="true" viewBox="0 0 24 24"><path d="M3 4h18v13H3zM12 17v4M7 21h10"/></svg><select id="monitor-select" aria-label="Tela para o aviso e a projeção"></select></label>
       <button id="btn-open-display"><svg class="icon cast" aria-hidden="true" viewBox="0 0 24 24"><path d="M3 9V4h18v16h-5M3 12a8 8 0 0 1 8 8M3 16a4 4 0 0 1 4 4M3 20h.1"/></svg> Projetar</button>
       <button id="btn-close-display" hidden><svg class="icon stop" aria-hidden="true" viewBox="0 0 24 24"><path d="M5 5h14v14H5z"/></svg> Encerrar projeção</button>
     </div>
@@ -82,7 +82,7 @@
         <div class="line"><h2><svg class="icon waveform" aria-hidden="true" viewBox="0 0 24 24"><path d="M3 10v4M7 6v12M12 2v20M17 7v10M21 10v4"/></svg> Pedido de silêncio</h2>
           <button id="shortcut" title="Alterar atalho" aria-label="Alterar atalho do pedido de silêncio"><svg class="icon keyboard" aria-hidden="true" viewBox="0 0 24 24"><path d="M2 5h20v14H2zM6 9h.1M10 9h.1M14 9h.1M18 9h.1M6 12h.1M10 12h.1M14 12h.1M18 12h.1M9 15h6"/></svg> <span></span> <svg class="icon edit" aria-hidden="true" viewBox="0 0 24 24"><path d="M4 16 17 3l4 4L8 20l-5 1zM14 6l4 4"/></svg></button>
         </div>
-        <p id="quiet-hint">Simulação manual, sem usar o microfone.</p>
+        <p id="quiet-hint">Funciona sobre outros programas, mesmo sem projetar.</p>
         <div class="level-control">
           <button id="quieter" aria-label="Diminuir o nível" title="Diminuir o nível">−</button>
           <div class="wave" role="meter" aria-label="Nível simulado" aria-valuemin="0" aria-valuemax="10"></div>
@@ -99,7 +99,7 @@
   <dialog id="keys">
     <form method="dialog">
       <h2><svg class="icon keyboard" aria-hidden="true" viewBox="0 0 24 24"><path d="M2 5h20v14H2zM6 9h.1M10 9h.1M14 9h.1M18 9h.1M6 12h.1M10 12h.1M14 12h.1M18 12h.1M9 15h6"/></svg> Atalho do pedido de silêncio</h2>
-      <p>Pressione Ctrl ou Alt e uma letra. Você também pode incluir Shift.</p>
+      <p>Atalho global enquanto o app estiver aberto. Pressione Ctrl ou Alt e uma letra. Você também pode incluir Shift.</p>
       <output id="combination"></output>
       <p id="key-error" role="alert"></p>
       <div class="line">

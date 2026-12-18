@@ -39,7 +39,6 @@
 }
 
 #notice.upper { top:3vmin; bottom:auto; }
-body:has(#notice.upper.visible) #header { max-width:46vw; }
 #notice span {text-wrap:balance}
 @media (max-aspect-ratio: 3/2) {
   #notice { bottom:2vmin;right:2vmin;padding:1.25vmin 1vmin;font-size:1.8vw }

@@ -11,7 +11,11 @@ let displayWindow = null;
 
 // Current timer state (kept in main process so display can sync on open)
 let currentTimerState = null;
-let quietState = null;
+const { createQuietOverlay } = require('./overlay');
+const overlay = createQuietOverlay(
+  key => controlWindow?.webContents.send('quiet-key', key),
+  message => controlWindow?.webContents.send('quiet-warning', message)
+);
 
 // === Get available displays ===
 function getDisplays() {
@@ -53,6 +57,7 @@ function createControlWindow() {
   controlWindow.loadFile('control.html');
   controlWindow.on('closed', () => {
     controlWindow = null;
+    overlay.destroy();
     if (displayWindow) {
       displayWindow.close();
       displayWindow = null;
@@ -95,14 +100,15 @@ function createDisplayWindow(displayId) {
   win.webContents.once('did-finish-load', () => {
     if (displayWindow !== win) return;
     if (currentTimerState) win.webContents.send('timer-command', currentTimerState);
-    if (quietState) win.webContents.send('quiet-state', quietState);
     win.show();
     win.setFullScreen(true);
     controlWindow?.focus();
+    overlay.refresh();
   });
   win.on('closed', () => {
     if (displayWindow !== win) return;
     displayWindow = null;
+    overlay.setLabel(null);
     controlWindow?.webContents.send('display-closed');
   });
   win.loadFile('display.html');
@@ -111,11 +117,14 @@ function createDisplayWindow(displayId) {
 // Keep the manual cue independent of clock and appearance updates.
 ipcMain.on('quiet-state', (event, state) => {
   if (event.sender !== controlWindow?.webContents) return;
-  quietState = state;
-  displayWindow?.webContents.send('quiet-state', state);
+  overlay.update(state);
 });
-ipcMain.on('quiet-key', (event, key) => {
-  if (event.sender === displayWindow?.webContents) controlWindow?.webContents.send('quiet-key', key);
+ipcMain.handle('quiet-shortcut', (event, key) =>
+  event.sender === controlWindow?.webContents && overlay.setShortcut(key)
+);
+ipcMain.on('quiet-label', (event, rect) => {
+  if (event.sender !== displayWindow?.webContents) return;
+  overlay.setLabel({ ...rect, monitor: screen.getDisplayMatching(displayWindow.getBounds()).id });
 });
 
 // === IPC Handlers ===
@@ -158,6 +167,14 @@ ipcMain.handle('get-timer-state', () => {
 // === App lifecycle ===
 app.whenReady().then(() => {
   createControlWindow();
+
+  for (const event of ['display-added', 'display-removed', 'display-metrics-changed']) {
+    screen.on(event, () => {
+      overlay.refresh();
+      controlWindow?.webContents.send('monitors-changed');
+    });
+  }
+  app.on('will-quit', overlay.destroy);
 
   app.on('activate', () => {
     if (BrowserWindow.getAllWindows().length === 0) {

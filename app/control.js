@@ -250,9 +250,11 @@ async function loadDisplays() {
   if (saved && displays.find(d => d.id === +saved)) monitorSelect.value = saved;
   else { const np = displays.find(d => !d.isPrimary); if (np) monitorSelect.value = np.id; }
   selectedDisplayId = +monitorSelect.value;
+  window.dispatchEvent(new Event('projectionchange'));
 }
 monitorSelect.addEventListener('change', () => {
   selectedDisplayId = +monitorSelect.value;
+  window.dispatchEvent(new Event('projectionchange'));
   localStorage.setItem(STORAGE_KEY_MONITOR, String(selectedDisplayId));
 });
 
@@ -529,4 +531,5 @@ function estimate() {
 }
 estimate();
 setInterval(estimate, 10000);
+window.electronAPI.onMonitorsChanged(loadDisplays);
 renderPhases(); loadDisplays();

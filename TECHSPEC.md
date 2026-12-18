@@ -35,7 +35,11 @@ Ao carregar o display, did-finish-load envia o último estado disponível. A pro
 
 ## Pedido de silêncio
 
-quiet.js é carregado nos dois renderizadores. O painel publica o modo (hidden, active ou thanks), nível de 0 a 10 e validade do agradecimento pelo canal quiet-state. O processo principal mantém esse estado separado do relógio e o reenvia ao abrir a projeção. O canal quiet-key encaminha os atalhos da projeção para o painel. Nenhum atalho é registrado no sistema operacional. A chave sabatina-quiet-key contém a combinação preferida.
+O processo principal cria uma BrowserWindow transparente independente em overlay.js. A janela usa showInactive, setIgnoreMouseEvents e nível screen-saver para apresentar overlay.html no monitor escolhido sem receber o foco. O painel envia modo, nível, validade do agradecimento e monitor por quiet-state. O display do timer envia a posição da etapa por quiet-label para evitar sobreposição.
+
+O processo principal registra o atalho global com globalShortcut, envia os comandos ao painel via quiet-key e libera os atalhos de nível ao iniciar o agradecimento ou ocultar o aviso. A troca do atalho só desativa o anterior após registrar a nova combinação. A chave sabatina-quiet-key guarda a preferência.
+
+No Windows, npm run test:overlay verifica a janela nativa e o registro de atalhos. O teste mostra o aviso brevemente no monitor principal e requer que as teclas estejam livres.
 
 A animação em quiet.css usa barras com períodos diferentes e respeita a preferência de movimento reduzido. O indicador não lê áudio. ResizeObserver verifica se a etapa ocupa o canto inferior e pode transferir o aviso para cima.
 
@@ -48,3 +52,5 @@ As chaves sabatina-phases, sabatina-options, sabatina-end-time, sabatina-selecte
 - npm test executa os testes de cálculo, incluindo combinações de durações, limites de etapa e arredondamento.
 - npm run test:electron carrega as páginas e o preload em janelas fora da tela, usa um perfil temporário, simula os monitores e o encaminhamento IPC e controla o relógio. Verifica o DOM, as preferências e os modos de exibição em 800×600 e 1280×720.
 - Para validar em equipamento real, use um segundo monitor em modo estendido. Confira foco, tela cheia, saída por Esc e reabertura em pausa. Ative o som, deixe a sessão terminar e reabra a projeção para conferir que o acorde toca uma única vez. Verifique também a escala de tela do Windows e a legibilidade à distância.
+
+Após o build, execute npx electron test/minimized.js dentro de app/ para testar o pacote com o painel minimizado e sem projeção. O teste chama os callbacks registrados no Windows sem enviar teclas a outros programas.

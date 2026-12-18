@@ -1,0 +1,109 @@
+'use strict';
+
+const { BrowserWindow, screen, globalShortcut } = require('electron');
+const path = require('node:path');
+
+// One transparent surface above the chosen monitor. It has no focus, mouse
+// input, taskbar entry or dependency on the timer's presentation window.
+function createQuietOverlay(sendKey, report) {
+  let win, state, label, ready = false, hideTimer;
+  let binding = '', lastToggle = 0;
+  const levels = new Set();
+
+  function target() {
+    const monitors = screen.getAllDisplays();
+    return monitors.find(d => d.id === state.monitor) ??
+      monitors.find(d => d.id !== screen.getPrimaryDisplay().id) ?? screen.getPrimaryDisplay();
+  }
+
+  function refresh() {
+    if (!ready || !win || !state) return;
+    const monitor = target();
+    if (state.mode !== 'hidden') {
+      win.setBounds(monitor.bounds);
+      win.setAlwaysOnTop(true, 'screen-saver');
+      if (!win.isVisible()) win.showInactive();
+      win.moveTop();
+    }
+    win.webContents.send('quiet-state', {
+      ...state, label: label?.monitor === monitor.id ? label : null
+    });
+  }
+
+  function create() {
+    win = new BrowserWindow({
+      ...target().bounds,
+      show: false, frame: false, transparent: true, backgroundColor: '#00000000',
+      focusable: false, skipTaskbar: true, hasShadow: false, alwaysOnTop: true,
+      resizable: false, movable: false, minimizable: false, maximizable: false,
+      webPreferences: {
+        preload: path.join(__dirname, 'preload.js'), backgroundThrottling: false,
+        contextIsolation: true, nodeIntegration: false
+      }
+    });
+    win.setIgnoreMouseEvents(true);
+    win.webContents.once('did-finish-load', () => {
+      ready = true;
+      refresh();
+    });
+    win.on('closed', () => { win = null; ready = false; });
+    win.loadFile(path.join(__dirname, 'overlay.html'));
+  }
+
+  function register(key, callback) {
+    try { return globalShortcut.register(key, callback); }
+    catch { return false; }
+  }
+
+  function setShortcut(key) {
+    if (!/^(Ctrl( \+ Alt)?|Alt)( \+ Shift)? \+ [A-Z]$/.test(key)) return false;
+    const accelerator = key.replaceAll(' ', '');
+    if (accelerator === binding) return true;
+    if (!register(accelerator, () => {
+      const now = Date.now();
+      if (now - lastToggle < 350) return;
+      lastToggle = now;
+      sendKey(key);
+    })) return false;
+    if (binding) globalShortcut.unregister(binding);
+    binding = accelerator;
+    return true;
+  }
+
+  function releaseLevels() {
+    for (const key of levels) globalShortcut.unregister(key);
+    levels.clear();
+  }
+
+  function update(next) {
+    const wasActive = state?.mode === 'active';
+    state = next;
+    clearTimeout(hideTimer);
+    if (next.mode !== 'active') releaseLevels();
+    else if (!wasActive) {
+      for (const [key, action] of [['Shift+=','+'], ['numadd','+'], ['-','-'], ['numsub','-']]) {
+        if (register(key, () => sendKey(action))) levels.add(key);
+      }
+      if (levels.size < 4) report('Algumas teclas de nível estão ocupadas. Use os botões − e +.');
+    }
+    if (!win && next.mode !== 'hidden') create();
+    refresh();
+    if (next.mode === 'hidden' && win) {
+      hideTimer = setTimeout(() => win?.hide(), 800);
+    }
+  }
+
+  function destroy() {
+    clearTimeout(hideTimer);
+    releaseLevels();
+    if (binding) globalShortcut.unregister(binding);
+    binding = '';
+    win?.destroy();
+  }
+  return {
+    update, setShortcut, destroy, refresh,
+    setLabel(rect) { label = rect; refresh(); }
+  };
+}
+
+module.exports = { createQuietOverlay };

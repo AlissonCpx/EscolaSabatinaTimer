@@ -157,3 +157,6 @@ kbd {padding:3px 6px;background:#1c2335;border:1px solid var(--edge);border-radi
   .landscape {padding-bottom:18px}
   .timer-buttons {padding-bottom:26px}
 }
+
+#shortcut.unavailable {color:#ffca85;border-color:#ffca85}
+#shortcut.unavailable span:before {content:"Indisponível · "}

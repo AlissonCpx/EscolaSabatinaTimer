@@ -1,6 +1,6 @@
 {
   "name": "escola-sabatina-timer",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "description": "Timer para Escola Sabatina - Relógio visual com detecção de monitores",
   "author": "Alisson Andrade",
   "license": "MIT",
@@ -10,7 +10,8 @@
     "build": "electron-builder --win portable",
     "build:nsis": "electron-builder --win nsis",
     "test": "node --test test/*.test.js",
-    "test:electron": "electron test/electron.js"
+    "test:electron": "electron test/electron.js",
+    "test:overlay": "electron test/overlay.js"
   },
   "build": {
     "appId": "com.escolasabatina.timer",
@@ -43,6 +44,8 @@
       "package.json",
       "timer.js",
       "quiet.js",
+      "overlay.js",
+      "overlay.html",
       "hills.svg",
       "appearance.js",
       "designer.js",

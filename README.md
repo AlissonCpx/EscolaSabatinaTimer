@@ -14,14 +14,16 @@ O padrão é de 10 minutos para Confraternização, 30 para Estudo da Lição e 
 
 ## Pedido de silêncio
 
-1. Clique em **Projetar**. O aviso funciona até mesmo antes de iniciar o relógio.
-2. Clique em **Mostrar aviso** ou pressione **Ctrl + Y**. O canto da projeção mostra barras animadas e a frase “Um pouco de silêncio, por favor”.
+1. Selecione o monitor do culto no topo do painel. Basta manter o aplicativo aberto ou minimizado. Não é preciso clicar em **Projetar** nem iniciar o relógio.
+2. Clique em **Mostrar aviso** ou pressione **Ctrl + Y**. O canto da tela escolhida mostra barras animadas e a frase “Um pouco de silêncio, por favor”.
 3. Conforme a igreja se aquieta, pressione **−**. Se precisar subir o nível, use **+**. Também há dois botões ao lado das barras no painel.
 4. Ao chegar a zero, a mensagem “Obrigado pelo silêncio!” aparece por cinco segundos e desaparece suavemente. O botão **Agradecer** faz isso de imediato. Para retirar sem agradecer, clique em **Ocultar aviso**.
 
-A simulação tem dez níveis e não usa microfone. As barras do painel permitem preparar o nível antes de exibir o aviso. Sem a projeção aberta, o efeito fica apenas no painel.
+A simulação tem dez níveis e não usa microfone. As barras do painel permitem preparar o nível antes de exibir o aviso. A janela transparente deixa os cliques passarem para a apresentação. O aviso aparece em um monitor por vez.
 
-Para mudar o atalho, clique em **Ctrl + Y** ao lado de Pedido de silêncio, pressione a combinação desejada e clique em **Salvar**. Use Ctrl ou Alt e uma letra, com Shift se desejar. A preferência fica salva no computador. O atalho funciona enquanto o painel ou a projeção tem foco. Ao editar um campo, clique fora dele antes de usar o atalho.
+Para mudar o atalho, clique em **Ctrl + Y** ao lado de Pedido de silêncio, pressione a combinação desejada e clique em **Salvar**. Use Ctrl ou Alt e uma letra, com Shift se desejar. A preferência fica salva no computador. O atalho é global e fica reservado pelo aplicativo enquanto ele estiver aberto. Se você usa Ctrl + Y para refazer edições em outros programas, escolha outra combinação. As teclas + e − ficam reservadas apenas enquanto as barras estiverem visíveis. Se o Windows recusar uma combinação, o painel avisa.
+
+Antes do culto, teste com o programa de apresentação. Se um vídeo em tela cheia exclusiva cobrir o aviso, use uma janela maximizada ou tela cheia sem bordas.
 
 ## Aparência
 

@@ -294,3 +294,11 @@ if (window === window.top) window.electronAPI.onTimerCommand(receive);
 else window.addEventListener('message', event => {
   if (event.source === window.parent) receive(event.data);
 });
+
+if (window === window.top) {
+  const observer = new ResizeObserver(() => {
+    const { right, bottom, top } = phaseLabel.getBoundingClientRect();
+    window.electronAPI.sendQuietLabel({ right, bottom, top });
+  });
+  for (const el of [phaseLabel, document.body, document.getElementById('clock-container')]) observer.observe(el);
+}
