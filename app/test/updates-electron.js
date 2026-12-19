@@ -6,6 +6,7 @@ const path = require('node:path');
 const assert = require('node:assert/strict');
 const os = require('node:os');
 const root = path.resolve(process.env.UPDATE_APP || path.join(__dirname, '..'));
+const {version} = require(path.join(root,'package.json'));
 const old = process.env.PREVIOUS_APP ? path.resolve(process.env.PREVIOUS_APP) : root;
 const {registerUpdates, backup, recovery} = require(path.join(root, 'updates.js'));
 const dir = fs.mkdtempSync(path.join(os.tmpdir(),'sabatina-updates-'));
@@ -34,7 +35,7 @@ const release = {tag_name:'v1.8.0',body:'- Novas cores\n- Mais opções de reló
   }))};
 let offline = false;
 let calls = 0;
-registerUpdates({app:{getPath:()=>dir,getVersion:()=> '1.7.0'}, ipcMain,net:{
+registerUpdates({app:{getPath:()=>dir,getVersion:()=> version}, ipcMain,net:{
   fetch: async () => {
     calls++;
     if (offline) throw Error('offline');
@@ -79,6 +80,14 @@ async function test() {
   assert.equal(calls,1);
   assert.equal(await run(pending),true);
   assert.equal(await run("document.querySelector('#updates').open"),false);
+  const icon = "document.getElementById('update-open')";
+  assert.equal(await run(icon + ".innerText.trim()"), '');
+  assert.match(await run(icon + ".getAttribute('aria-label')"), /1\.8\.0/);
+  assert.equal(await run(icon + ".querySelector('svg').getBoundingClientRect().width"),18);
+  if (process.env.UPDATE_SHOTS) {
+    await wait(300);
+    fs.writeFileSync(path.join(process.env.UPDATE_SHOTS,'indicador.png'),(await win.webContents.capturePage()).toPNG());
+  }
   await click('btn-start');
   await click('btn-pause');
   assert.equal(await run(pending),false);
@@ -104,10 +113,11 @@ async function test() {
   }
   await click('update-later');
   assert.equal(await run(pending),false);
+  assert.equal(await run(icon + ".getAttribute('aria-label')"), 'Verificar atualizações');
   assert.equal(calls,1);
   await run("localStorage.setItem('sabatina-manual-end',String(Date.now()+60000))");
   const saved = await run('({...localStorage})');
-  backup(path.join(dir,'backups'),'1.7.0',saved);
+  backup(path.join(dir,'backups'),version,saved);
   assert.deepEqual(recovery(path.join(dir,'backups')),saved);
   await run('localStorage.clear()');
   await close();

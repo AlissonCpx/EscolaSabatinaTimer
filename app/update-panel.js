@@ -19,8 +19,7 @@
     const blocked = live();
     const highlight = !blocked && waiting && !deferred;
     button.classList.toggle('pending', highlight);
-    button.querySelector('span').textContent = highlight ? 'Nova versão' : 'Atualizações';
-    button.title = highlight ? 'Versão ' + version + ' disponível' : 'Configurações e atualizações';
+    button.title = highlight ? 'Atualizações · Versão ' + version + ' disponível' : 'Verificar atualizações';
     button.setAttribute('aria-label', button.title);
     get('version').textContent = current ? 'Versão ' + current + (portable ? ' · Portátil' : ' · Instalada') : '';
     const messages = {

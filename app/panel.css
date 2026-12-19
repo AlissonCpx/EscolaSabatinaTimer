@@ -210,9 +210,10 @@ kbd {padding:3px 6px;background:#1c2335;border:1px solid var(--edge);border-radi
   .qe-footer {padding-top:10px;margin-bottom:0}
 }
 
-#update-open {position:relative;font-size:14px;padding:0 10px}
-#update-open.pending {background:#213f42;border-color:#41847a;color:var(--mint)}
-#update-open.pending::after {content:"";position:absolute;width:10px;height:10px;top:-4px;right:-3px;border-radius:50%;background:var(--mint)}
+#update-open {position:relative;width:40px;min-height:40px;padding:0;color:var(--muted);background:transparent;border:0}
+#update-open .icon {display:block;width:18px;height:18px}
+#update-open:is(:hover,:focus-visible) {background:#252d42;color:#f6f8ff;filter:none}
+#update-open.pending::after {content:"";position:absolute;width:7px;height:7px;top:5px;right:5px;border-radius:50%;background:var(--mint)}
 #updates {margin:auto;width:min(490px,95vw);padding:24px;max-height:94vh;color:#f6f8ff;background:var(--panel);border:1px solid #43506a;border-radius:20px}
 #updates::backdrop {background:#070b16bf;backdrop-filter:blur(5px)}
 #updates p {color:#bbc8df;font-size:14px;line-height:1.55}
@@ -226,8 +227,6 @@ kbd {padding:3px 6px;background:#1c2335;border:1px solid var(--edge);border-radi
 #update-info {margin-top:8px}
 #updates .actions button {font-size:14px;padding:6px 10px}
 @media(max-width:1080px) {
-  #update-open span {display:none}
-  #update-open .icon {display:block}
   .project {gap:6px}
   #monitor-select {max-width:145px}
 }

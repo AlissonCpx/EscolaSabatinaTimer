@@ -4,9 +4,9 @@
 
 **Organize o tempo no computador e mostre no telão quanto falta para cada etapa da Escola Sabatina.**
 
-Windows 64 bits &nbsp; · &nbsp; Funciona offline &nbsp; · &nbsp; Versão 1.7.0
+Windows 64 bits &nbsp; · &nbsp; Funciona offline &nbsp; · &nbsp; Versão 1.7.1
 
-**[⬇ Baixar instalador](https://github.com/AlissonCpx/EscolaSabatinaTimer/releases/download/v1.7.0/EscolaSabatinaTimer-Instalador-1.7.0.exe)** &nbsp; · &nbsp; **[⬇ Baixar versão portátil](https://github.com/AlissonCpx/EscolaSabatinaTimer/releases/download/v1.7.0/EscolaSabatinaTimer-Portatil-1.7.0.exe)**
+**[⬇ Baixar instalador](https://github.com/AlissonCpx/EscolaSabatinaTimer/releases/download/v1.7.1/EscolaSabatinaTimer-Instalador-1.7.1.exe)** &nbsp; · &nbsp; **[⬇ Baixar versão portátil](https://github.com/AlissonCpx/EscolaSabatinaTimer/releases/download/v1.7.1/EscolaSabatinaTimer-Portatil-1.7.1.exe)**
 
 [Atualizações](#atualizações) · [Primeiros passos](#primeiros-passos) · [Projeção](#projeção) · [Pedido de silêncio](#pedido-de-silêncio) · [Atalhos](#atalhos) · [Dúvidas](#dúvidas)
 
@@ -20,16 +20,18 @@ Escolha **apenas uma** das opções. Depois de baixar, abra a pasta **Downloads*
 
 | Onde vai usar? | Download | Como abrir |
 | --- | --- | --- |
-| No computador da igreja | **[Instalador](https://github.com/AlissonCpx/EscolaSabatinaTimer/releases/download/v1.7.0/EscolaSabatinaTimer-Instalador-1.7.0.exe)** · recomendado | Siga as instruções de instalação. Depois, procure **Escola Sabatina Timer** no menu Iniciar. |
-| Em computadores diferentes ou pelo pendrive | **[Portátil](https://github.com/AlissonCpx/EscolaSabatinaTimer/releases/download/v1.7.0/EscolaSabatinaTimer-Portatil-1.7.0.exe)** | Abra o arquivo diretamente, sem instalar. As preferências ficam no computador usado. |
+| No computador da igreja | **[Instalador](https://github.com/AlissonCpx/EscolaSabatinaTimer/releases/download/v1.7.1/EscolaSabatinaTimer-Instalador-1.7.1.exe)** · recomendado | Siga as instruções de instalação. Depois, procure **Escola Sabatina Timer** no menu Iniciar. |
+| Em computadores diferentes ou pelo pendrive | **[Portátil](https://github.com/AlissonCpx/EscolaSabatinaTimer/releases/download/v1.7.1/EscolaSabatinaTimer-Portatil-1.7.1.exe)** | Abra o arquivo diretamente, sem instalar. As preferências ficam no computador usado. |
 
-Os dois arquivos têm os mesmos recursos. O Windows pode exibir um aviso de editor desconhecido porque os executáveis ainda não têm assinatura digital. Use os links acima ou a [página oficial da versão 1.7.0](https://github.com/AlissonCpx/EscolaSabatinaTimer/releases/tag/v1.7.0). Os arquivos *Source code* são para quem deseja trabalhar no código.
+Os dois arquivos têm os mesmos recursos. O Windows pode exibir um aviso de editor desconhecido porque os executáveis ainda não têm assinatura digital. Use os links acima ou a [página oficial da versão 1.7.1](https://github.com/AlissonCpx/EscolaSabatinaTimer/releases/tag/v1.7.1). Os arquivos *Source code* são para quem deseja trabalhar no código.
 
 ## Atualizações
 
 **Está na 1.6.0 ou em uma versão anterior?** Feche o aplicativo e faça esta primeira atualização manualmente pelos links acima. Se você usa o instalador, instale por cima no mesmo computador e na mesma conta do Windows. Se usa a versão portátil, substitua o arquivo antigo pelo novo.
 
-A partir da 1.7.0, o aplicativo consulta o GitHub ao abrir. Quando houver novidades, clique em **Nova versão** no painel. Você também pode abrir **Atualizações → Verificar atualizações**. Em telas pequenas, procure o botão com duas setas circulares ao lado de **Aparência**.
+Na **1.7.0**, clique em **Nova versão** ou **Atualizações → Verificar atualizações** para obter a 1.7.1. Na versão instalada, escolha **Baixar atualização** e, quando estiver pronto, **Instalar e reiniciar**.
+
+A partir da 1.7.1, o botão fica mais discreto. O aplicativo continua consultando o GitHub ao abrir. Um ponto verde nas duas setas circulares ao lado de **Aparência** indica que há uma versão nova. Clique nas setas para ver as novidades ou escolher **Verificar atualizações**.
 
 - **Me lembre depois** dispensa o destaque até a próxima abertura. Você pode voltar ao botão quando quiser.
 - **Versão instalada** — clique em **Baixar atualização**. Só clique em **Instalar e reiniciar** quando estiver pronto para fechar e reabrir o aplicativo.

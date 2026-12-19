@@ -9,8 +9,9 @@ const crypto = require('node:crypto');
 const dir = fs.mkdtempSync(path.join(require('node:os').tmpdir(),'sabatina-download-'));
 app.setPath('userData',dir);
 const root = path.resolve('dist/win-unpacked/resources/app.asar');
-const {createUpdates, recovery} = require(path.join(root,'updates.js'));
-const {NsisUpdater} = require(path.join(root,'node_modules/electron-updater'));
+const previous = process.env.PREVIOUS_APP && path.resolve(process.env.PREVIOUS_APP);
+const {createUpdates, recovery} = require(path.join(previous || root,'updates.js'));
+const {NsisUpdater} = require(path.join(previous || root,'node_modules/electron-updater'));
 const {version} = require(path.join(root,'package.json'));
 const name = 'EscolaSabatinaTimer-Instalador-'+version+'.exe';
 const url = 'https://github.com/AlissonCpx/EscolaSabatinaTimer/releases/download/v'+version+'/';
@@ -29,7 +30,8 @@ async function test(){
     digest:'sha256:'+crypto.createHash('sha256').update(fs.readFileSync(path.resolve('dist',file))).digest('hex')}));
   const config = path.join(dir,'update.yml');
   fs.writeFileSync(config,'updaterCacheDirName: test-'+path.basename(dir));
-  const current = '1.6.0';
+  const current = previous ? require(path.join(previous,'package.json')).version : '1.7.0';
+  console.log('Atualização', current, '→', version);
   app.getVersion = () => current;
   let args;
   const action = createUpdates({current,portable:false,dir,busy:()=>false,
