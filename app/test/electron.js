@@ -207,6 +207,18 @@ async function test() {
   check('Atalho encerra agradecendo', [quiet.mode,quiet.level], ['thanks',3]);
   await run("press('k','KeyK',true)");
   check('Repetir não corta o agradecimento',quiet.mode,'thanks');
+  // Exercise both accessibility modes independently of the Windows runner's settings.
+  const media = overlay.web.debugger;
+  media.attach();
+  async function setMotion(value) {
+    await media.sendCommand('Emulation.setEmulatedMedia', {
+      features: [{name:'prefers-reduced-motion', value}]
+    });
+    await overlay.run('new Promise(resolve => requestAnimationFrame(() => resolve(true)))');
+    check('Preferência de movimento ' + value,
+      await overlay.run("matchMedia('(prefers-reduced-motion: reduce)').matches"), value === 'reduce');
+  }
+  await setMotion('no-preference');
   await run("click('#toggle-quiet');press('k','KeyK',true);for(let i=0;i<4;i++)press('-','Minus')");
   check('Ainda ativo no nível 4', [quiet.mode,quiet.level], ['active',4]);
   await run("press('-','Minus')");
@@ -214,13 +226,17 @@ async function test() {
   check('Sem corte imediato das barras',await overlay.run(brightBars+' > 12'),true);
   const box = "document.getElementById('notice').offsetHeight";
   const before = await overlay.run(box);
-  await new Promise(resolve=>setTimeout(resolve,2150));
+  const deadline = Date.now() + 4500;
+  while (await overlay.run(brightBars) !== 12 && Date.now() < deadline) await settle();
   check('Barras ainda visíveis no agradecimento',await overlay.run(brightBars),12);
   check('Altura estável no agradecimento',await overlay.run(box),before);
   await capture(overlay, 'thanks');
   check('Relógio preservado',await run('[isPaused,timeRemaining.textContent]'),[true,'54:00']);
+  await setMotion('reduce');
   await run("click('#toggle-quiet');click('#toggle-quiet');click('#finish-quiet')");
   check('Agradecimento por botão',quiet.mode,'thanks');
+  check('Movimento reduzido aplica o nível final imediatamente',await overlay.run(brightBars),12);
+  media.detach();
   await run("click('#toggle-quiet')");
   check('Ocultar interrompe agradecimento',quiet.mode,'hidden');
   await run("click('#btn-pause'); now = endTimestamp; updatePreview()");
