@@ -209,3 +209,30 @@ kbd {padding:3px 6px;background:#1c2335;border:1px solid var(--edge);border-radi
   #qe-models,.qe-footer {margin-block:10px}
   .qe-footer {padding-top:10px;margin-bottom:0}
 }
+
+#update-open {position:relative;font-size:14px;padding:0 10px}
+#update-open.pending {background:#213f42;border-color:#41847a;color:var(--mint)}
+#update-open.pending::after {content:"";position:absolute;width:10px;height:10px;top:-4px;right:-3px;border-radius:50%;background:var(--mint)}
+#updates {margin:auto;width:min(490px,95vw);padding:24px;max-height:94vh;color:#f6f8ff;background:var(--panel);border:1px solid #43506a;border-radius:20px}
+#updates::backdrop {background:#070b16bf;backdrop-filter:blur(5px)}
+#updates p {color:#bbc8df;font-size:14px;line-height:1.55}
+#update-close {min-height:32px;width:32px;font-size:20px}
+.update-box {padding:18px;background:#101827;border-radius:12px;margin:18px 0}
+#update-message {color:var(--mint);font-size:17px}
+#update-progress {display:block;width:100%;accent-color:var(--mint);margin-top:10px}
+#update-progress[hidden] {display:none}
+#update-notes:not(:empty) {padding-left:20px;margin:12px 0;overflow-wrap:anywhere}
+#update-notes li {margin-bottom:6px}
+#update-info {margin-top:8px}
+#updates .actions button {font-size:14px;padding:6px 10px}
+@media(max-width:1080px) {
+  #update-open span {display:none}
+  #update-open .icon {display:block}
+  .project {gap:6px}
+  #monitor-select {max-width:145px}
+}
+@media(max-width:900px) {
+  .project button {padding:0 8px}
+  #monitor-select {max-width:128px}
+  h1 {font-size:18px}
+}

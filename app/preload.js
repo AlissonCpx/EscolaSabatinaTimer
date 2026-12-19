@@ -5,7 +5,22 @@
  */
 const { contextBridge, ipcRenderer } = require('electron');
 
+const updatesEnabled = process.isMainFrame && process.argv.includes('--sabatina-updates');
+if (updatesEnabled && location.protocol === 'file:' && location.pathname.endsWith('/control.html')) {
+  if (!Object.keys(localStorage).some(key => key.startsWith('sabatina-'))) {
+    const saved = ipcRenderer.sendSync('updates-recovery');
+    for (const [key,value] of Object.entries(saved)) localStorage.setItem(key, value);
+  }
+}
+
 contextBridge.exposeInMainWorld('electronAPI', {
+  updatesEnabled,
+  updateAction: command => {
+    const entries = ['install','download'].includes(command) ? { ...localStorage } : undefined;
+    return ipcRenderer.invoke('updates-action', command, entries);
+  },
+  onUpdate: fn => ipcRenderer.on('updates-state', (_, state) => fn(state)),
+  timerEnded: () => ipcRenderer.send('timer-ended'),
   sendQuiet: state => ipcRenderer.send('quiet-state', state),
   onQuiet: fn => ipcRenderer.on('quiet-state', (_, state) => fn(state)),
   setQuietShortcut: key => ipcRenderer.invoke('quiet-shortcut', key),

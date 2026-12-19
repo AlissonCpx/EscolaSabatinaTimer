@@ -4,11 +4,11 @@
 
 **Organize o tempo no computador e mostre no telão quanto falta para cada etapa da Escola Sabatina.**
 
-Windows 64 bits &nbsp; · &nbsp; Funciona offline &nbsp; · &nbsp; Versão 1.6.0
+Windows 64 bits &nbsp; · &nbsp; Funciona offline &nbsp; · &nbsp; Versão 1.7.0
 
-**[⬇ Baixar instalador](https://github.com/AlissonCpx/EscolaSabatinaTimer/releases/download/v1.6.0/EscolaSabatinaTimer-Instalador-1.6.0.exe)** &nbsp; · &nbsp; **[⬇ Baixar versão portátil](https://github.com/AlissonCpx/EscolaSabatinaTimer/releases/download/v1.6.0/EscolaSabatinaTimer-Portatil-1.6.0.exe)**
+**[⬇ Baixar instalador](https://github.com/AlissonCpx/EscolaSabatinaTimer/releases/download/v1.7.0/EscolaSabatinaTimer-Instalador-1.7.0.exe)** &nbsp; · &nbsp; **[⬇ Baixar versão portátil](https://github.com/AlissonCpx/EscolaSabatinaTimer/releases/download/v1.7.0/EscolaSabatinaTimer-Portatil-1.7.0.exe)**
 
-[Primeiros passos](#primeiros-passos) · [Projeção](#projeção) · [Pedido de silêncio](#pedido-de-silêncio) · [Atalhos](#atalhos) · [Dúvidas](#dúvidas)
+[Atualizações](#atualizações) · [Primeiros passos](#primeiros-passos) · [Projeção](#projeção) · [Pedido de silêncio](#pedido-de-silêncio) · [Atalhos](#atalhos) · [Dúvidas](#dúvidas)
 
 <img src="docs/imagens/painel.png" alt="Painel do operador com a programação de 55 minutos, seleção do projetor, controles de tempo e pedido de silêncio" width="880">
 
@@ -20,10 +20,30 @@ Escolha **apenas uma** das opções. Depois de baixar, abra a pasta **Downloads*
 
 | Onde vai usar? | Download | Como abrir |
 | --- | --- | --- |
-| No computador da igreja | **[Instalador](https://github.com/AlissonCpx/EscolaSabatinaTimer/releases/download/v1.6.0/EscolaSabatinaTimer-Instalador-1.6.0.exe)** · recomendado | Siga as instruções de instalação. Depois, procure **Escola Sabatina Timer** no menu Iniciar. |
-| Em computadores diferentes ou pelo pendrive | **[Portátil](https://github.com/AlissonCpx/EscolaSabatinaTimer/releases/download/v1.6.0/EscolaSabatinaTimer-Portatil-1.6.0.exe)** | Abra o arquivo diretamente, sem instalar. As preferências ficam no computador usado. |
+| No computador da igreja | **[Instalador](https://github.com/AlissonCpx/EscolaSabatinaTimer/releases/download/v1.7.0/EscolaSabatinaTimer-Instalador-1.7.0.exe)** · recomendado | Siga as instruções de instalação. Depois, procure **Escola Sabatina Timer** no menu Iniciar. |
+| Em computadores diferentes ou pelo pendrive | **[Portátil](https://github.com/AlissonCpx/EscolaSabatinaTimer/releases/download/v1.7.0/EscolaSabatinaTimer-Portatil-1.7.0.exe)** | Abra o arquivo diretamente, sem instalar. As preferências ficam no computador usado. |
 
-Os dois arquivos têm os mesmos recursos. O Windows pode exibir um aviso de editor desconhecido porque os executáveis ainda não têm assinatura digital. Use os links acima ou a [página oficial da versão 1.6.0](https://github.com/AlissonCpx/EscolaSabatinaTimer/releases/tag/v1.6.0). Os arquivos *Source code* são para quem deseja trabalhar no código.
+Os dois arquivos têm os mesmos recursos. O Windows pode exibir um aviso de editor desconhecido porque os executáveis ainda não têm assinatura digital. Use os links acima ou a [página oficial da versão 1.7.0](https://github.com/AlissonCpx/EscolaSabatinaTimer/releases/tag/v1.7.0). Os arquivos *Source code* são para quem deseja trabalhar no código.
+
+## Atualizações
+
+**Está na 1.6.0 ou em uma versão anterior?** Feche o aplicativo e faça esta primeira atualização manualmente pelos links acima. Se você usa o instalador, instale por cima no mesmo computador e na mesma conta do Windows. Se usa a versão portátil, substitua o arquivo antigo pelo novo.
+
+A partir da 1.7.0, o aplicativo consulta o GitHub ao abrir. Quando houver novidades, clique em **Nova versão** no painel. Você também pode abrir **Atualizações → Verificar atualizações**. Em telas pequenas, procure o botão com duas setas circulares ao lado de **Aparência**.
+
+- **Me lembre depois** dispensa o destaque até a próxima abertura. Você pode voltar ao botão quando quiser.
+- **Versão instalada** — clique em **Baixar atualização**. Só clique em **Instalar e reiniciar** quando estiver pronto para fechar e reabrir o aplicativo.
+- **Versão portátil** — clique em **Baixar portátil**. O navegador baixa o novo arquivo. Feche o aplicativo antes de substituir o anterior.
+- **Durante o culto** — o destaque fica oculto e o aplicativo bloqueia o início do download e da instalação enquanto a projeção, o cronômetro (mesmo pausado) ou o pedido de silêncio estiverem ativos. O aviso fica só no painel. Sem internet, o relógio e os avisos continuam funcionando.
+
+O aplicativo mantém as preferências locais e faz um backup antes de instalar pelo painel ou abrir o download portátil. Se o perfil abrir sem preferências, ele tenta recuperar a cópia local. A sessão em andamento não é retomada após fechar.
+
+<details>
+<summary>Ver exemplo de uma atualização futura</summary>
+
+![Simulação do painel com versão de exemplo, novidades, opção de adiar e botão de download](docs/imagens/atualizacoes.png)
+
+</details>
 
 ## Primeiros passos
 
@@ -134,6 +154,7 @@ cd EscolaSabatinaTimer/app
 npm ci
 npm test
 npm run test:electron
+npm run test:updates
 npm start
 npm run build:all
 ```

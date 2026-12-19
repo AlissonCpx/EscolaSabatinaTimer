@@ -20,7 +20,9 @@ let currentPhaseIndex = -1, previewAnimId = null;
 let displayOpen = false, selectedDisplayId = null;
 
 let transition = null;
-let manualEnd = null;
+const storedEnd = Number(localStorage.getItem('sabatina-manual-end'));
+let manualEnd = storedEnd > Date.now() && new Date(storedEnd).toDateString() === new Date().toDateString()
+  ? storedEnd : null;
 
 const btnStart = document.getElementById('btn-start');
 const btnPause = document.getElementById('btn-pause');
@@ -207,6 +209,7 @@ function renderPhases() {
 
 // Sync end time from phase minutes — also updates running timer
 function syncEndTimeFromPhases() {
+  localStorage.removeItem('sabatina-manual-end');
   manualEnd = null;
   const remainder = isRunning ? (endTimestamp - startTimestamp) % Timer.MINUTE : 0;
   const end = (isRunning ? startTimestamp : Date.now()) + getTotalMinutes() * Timer.MINUTE + remainder;
@@ -370,6 +373,7 @@ function startSession() {
   }
   startTimestamp = now;
   endTimestamp = manualEnd ?? now + Timer.total(active) * Timer.MINUTE;
+  localStorage.removeItem('sabatina-manual-end');
   manualEnd = transition = pausedAt = null;
   isRunning = true; isPaused = false; currentPhaseIndex = -1;
   renderPhases();
@@ -428,6 +432,7 @@ function adjustEndTime(dm) {
 function resetSession() {
   isRunning = false; isPaused = false;
   startTimestamp = null; endTimestamp = null; pausedAt = null; currentPhaseIndex = -1;
+  localStorage.removeItem('sabatina-manual-end');
   transition = manualEnd = null;
   lockPhases();
   if (previewAnimId) cancelAnimationFrame(previewAnimId);
@@ -442,6 +447,7 @@ function resetSession() {
   showPlan(); updateEndTimeInput(Date.now() + getTotalMinutes() * Timer.MINUTE);
 }
 function concludeSession() {
+  window.electronAPI.timerEnded();
   isRunning = false; if (previewAnimId) cancelAnimationFrame(previewAnimId);
   statusText.textContent = 'Concluído'; statusText.className = 'concluded';
   timeRemaining.textContent = '00:00';
@@ -471,6 +477,7 @@ endTimeInput.addEventListener('change', () => {
   if (isRunning) applyEnd(end);
   else {
     manualEnd = end;
+    localStorage.setItem('sabatina-manual-end', String(end));
     savePhases();
     updateEndTimeInput(end);
   }
@@ -529,6 +536,7 @@ function estimate() {
   if (!isRunning && manualEnd === null) updateEndTimeInput(Date.now() + getTotalMinutes() * Timer.MINUTE);
   if (isPaused) updateEndTimeInput(endTimestamp + Date.now() - pausedAt);
 }
+if (manualEnd !== null) updateEndTimeInput(manualEnd);
 estimate();
 setInterval(estimate, 10000);
 window.electronAPI.onMonitorsChanged(loadDisplays);

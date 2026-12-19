@@ -57,3 +57,15 @@ As chaves sabatina-phases, sabatina-options, sabatina-end-time, sabatina-selecte
 - Para validar em equipamento real, use um segundo monitor em modo estendido. Confira foco, tela cheia, saída por Esc e reabertura em pausa. Ative o som, deixe a sessão terminar e reabra a projeção para conferir que o acorde toca uma única vez. Verifique também a escala de tela do Windows e a legibilidade à distância.
 
 Após o build, execute npx electron test/minimized.js dentro de app/ para testar o pacote com o painel minimizado e sem projeção. O teste chama os callbacks registrados no Windows sem enviar teclas a outros programas.
+
+
+## Atualizações para Windows
+
+A consulta inicial usa a última versão estável do GitHub e espera tags no formato vX.Y.Z. A primeira instalação da 1.7.0 é manual. A partir dela, publique os dois executáveis e o latest.yml da mesma compilação, com a versão em todos os nomes de executáveis. Inclua o .blockmap do instalador. Use itens iniciados com hífen nas notas para exibir até cinco novidades. Verifique os arquivos no rascunho antes de publicar.
+
+O processo principal restringe as operações ao painel. O fluxo instalado usa electron-updater com a URL da tag, manifesto NSIS e download integral. Confere o SHA-256 do ativo informado pelo GitHub após o download e antes da instalação. A validação depende da integridade da conta e da publicação no GitHub. Os arquivos ainda não possuem assinatura Authenticode. O portátil usa o navegador para baixar o executável.
+
+Os backups ficam em backups/preferencias-X.Y.Z.json dentro de app.getPath('userData'). A cópia mais recente válida só é restaurada se o perfil não contiver nenhuma chave sabatina-. O campo sabatina-manual-end preserva um horário escolhido na 1.7.0 enquanto for futuro e no mesmo dia. A estimativa de término da 1.6.0 é calculada novamente ao abrir.
+
+- npm run test:updates exercita a migração em perfil temporário. Defina PREVIOUS_APP e UPDATE_APP com os caminhos dos dois pacotes app.asar para testar versões diferentes.
+- Depois de npm run build:all, execute npx electron test/update-download.js em app para validar o instalador local com o atualizador empacotado. O teste intercepta a execução do instalador. Acrescente --published para verificar a publicação mais recente no GitHub.

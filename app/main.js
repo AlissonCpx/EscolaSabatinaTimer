@@ -8,6 +8,16 @@ const path = require('path');
 
 let controlWindow = null;
 let displayWindow = null;
+let quietVisible = false;
+let timerActive = false;
+const enableUpdates = app.isPackaged && process.platform === 'win32';
+if (enableUpdates) {
+  require('./updates').registerUpdates(require('electron'), () => controlWindow,
+    () => Boolean(displayWindow || timerActive || quietVisible || !controlWindow?.isFocused()));
+}
+ipcMain.on('timer-ended', event => {
+  if (event.sender === controlWindow?.webContents) timerActive = false;
+});
 
 // Current timer state (kept in main process so display can sync on open)
 let currentTimerState = null;
@@ -47,6 +57,7 @@ function createControlWindow() {
     backgroundColor: '#111827',
     icon: path.join(__dirname, 'logo.png'),
     webPreferences: {
+      additionalArguments: enableUpdates ? ['--sabatina-updates'] : [],
       preload: path.join(__dirname, 'preload.js'),
       backgroundThrottling: false,
       contextIsolation: true,
@@ -117,6 +128,7 @@ function createDisplayWindow(displayId) {
 // Keep the manual cue independent of clock and appearance updates.
 ipcMain.on('quiet-state', (event, state) => {
   if (event.sender !== controlWindow?.webContents) return;
+  quietVisible = state.mode !== 'hidden';
   overlay.update(state);
 });
 ipcMain.handle('quiet-shortcut', (event, key) =>
@@ -151,6 +163,7 @@ ipcMain.handle('close-display', () => {
 // Forward timer commands from control to display
 ipcMain.on('timer-command', (event, command) => {
   if (event.sender !== controlWindow?.webContents) return;
+  if (command.type !== 'style') timerActive = command.type === 'start';
   currentTimerState = command.type === 'style'
     ? { ...(currentTimerState ?? { type: 'reset' }), appearance: command.appearance }
     : command;

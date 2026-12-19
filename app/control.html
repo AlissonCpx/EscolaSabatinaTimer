@@ -19,6 +19,10 @@
   <header class="top">
     <h1><svg viewBox="0 0 40 40" width="41" height="41" aria-hidden="true"><path d="M4 16q8-1 16 6 8-7 16-6v13q-9 0-16 6-7-6-16-6Z" fill="#8d9aff"/><path d="M20 22v13M4 22q8-1 16 6 8-7 16-6" fill="none" stroke="#101521" stroke-width="2"/><path d="M13 16a7 7 0 0 1 14 0q-4 1-7 4-3-3-7-4" fill="#fed083"/><path d="M20 2v3M9 6l2 2m20-2-2 2" stroke="#fed083" stroke-width="2.5" stroke-linecap="round"/></svg>Escola Sabatina</h1>
     <div class="project">
+      <button id="update-open" hidden title="Configurações e atualizações" aria-label="Configurações e atualizações">
+        <svg viewBox="0 0 24 24" class="icon" aria-hidden="true"><path d="M3 11a9 9 0 0 1 15-6l3 3m0-5v5h-5M21 13a9 9 0 0 1-15 6l-3-3m0 5v-5h5"/></svg>
+        <span>Atualizações</span>
+      </button>
       <button id="customize"><svg class="icon palette" aria-hidden="true" viewBox="0 0 24 24"><path d="M12 22a10 10 0 1 1 10-10c0 5-4 4-7 4s2 6-3 6ZM7 11h.1M10 7h.1M15 7h.1M18 11h.1"/></svg> Aparência</button>
       <label class="monitor"><svg class="icon screen" aria-hidden="true" viewBox="0 0 24 24"><path d="M3 4h18v13H3zM12 17v4M7 21h10"/></svg><select id="monitor-select" aria-label="Tela para o aviso e a projeção"></select></label>
       <button id="btn-open-display"><svg class="icon cast" aria-hidden="true" viewBox="0 0 24 24"><path d="M3 9V4h18v16h-5M3 12a8 8 0 0 1 8 8M3 16a4 4 0 0 1 4 4M3 20h.1"/></svg> Projetar</button>
@@ -206,6 +210,20 @@
       </div>
     </form>
   </dialog>
+  <dialog id="updates" aria-labelledby="update-title">
+    <div class="line"><h2 id="update-title">Atualizações</h2><button id="update-close" aria-label="Fechar">×</button></div>
+    <p id="update-version"></p>
+    <div class="update-box">
+      <strong id="update-message" role="status"></strong>
+      <progress hidden id="update-progress" max="100"></progress>
+      <ul id="update-notes"></ul>
+      <p id="update-info"></p>
+    </div>
+    <div class="actions">
+      <button id="update-later">Fechar</button>
+      <button id="update-action" class="save">Verificar atualizações</button>
+    </div>
+  </dialog>
   <script src="appearance.js"></script>
   <script src="timer.js"></script>
   <script src="control.js"></script>
@@ -213,5 +231,6 @@
   <script src="meter.js"></script>
   <script src="quiet-settings.js"></script>
   <script src="quiet.js"></script>
+  <script src="update-panel.js"></script>
 </body>
 </html>

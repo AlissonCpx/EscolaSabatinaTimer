@@ -1,18 +1,19 @@
 {
   "name": "escola-sabatina-timer",
-  "version": "1.6.0",
+  "version": "1.7.0",
   "description": "Timer para Escola Sabatina - Relógio visual com detecção de monitores",
   "author": "Alisson Andrade",
   "license": "MIT",
   "main": "main.js",
   "scripts": {
     "start": "electron .",
-    "build": "electron-builder --win portable",
-    "build:nsis": "electron-builder --win nsis",
+    "build": "electron-builder --win portable --publish never",
+    "build:nsis": "electron-builder --win nsis --publish never",
     "test": "node --test test/*.test.js",
     "test:electron": "electron test/electron.js",
     "test:overlay": "electron test/overlay.js",
-    "build:all": "electron-builder --win portable nsis --x64"
+    "build:all": "electron-builder --win portable nsis --x64 --publish never",
+    "test:updates": "electron test/updates-electron.js"
   },
   "build": {
     "appId": "com.escolasabatina.timer",
@@ -56,7 +57,9 @@
       "control.js",
       "*.css",
       "meter.js",
-      "logo-ja.png"
+      "logo-ja.png",
+      "updates.js",
+      "update-panel.js"
     ],
     "nsis": {
       "oneClick": false,
@@ -71,6 +74,11 @@
       ],
       "language": "1046",
       "artifactName": "EscolaSabatinaTimer-Instalador-${version}.exe"
+    },
+    "publish": {
+      "provider": "github",
+      "owner": "AlissonCpx",
+      "repo": "EscolaSabatinaTimer"
     }
   },
   "devDependencies": {
@@ -80,6 +88,7 @@
   },
   "dependencies": {
     "@fontsource-variable/inter": "^5.3.2",
-    "@fontsource/poppins": "^5.3.1"
+    "@fontsource/poppins": "^5.3.1",
+    "electron-updater": "^6.8.11"
   }
 }
