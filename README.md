@@ -29,6 +29,15 @@ Para operar sem o mouse, pressione **Ctrl + Y**, depois **Ctrl + Shift + ↓**. 
 
 A escala vai até 10 e começa em 8. O operador pode reduzir o nível manualmente ou iniciar a redução gradual. A indicação numérica do painel responde de imediato e a animação acompanha as mudanças suavemente. A animação varia sozinha e não usa microfone. As barras do painel permitem preparar o nível antes de exibir o aviso. A janela transparente deixa os cliques passarem para a apresentação. O aviso aparece em um monitor por vez.
 
+Em **Pedido de silêncio → Personalizar**, selecione o modelo que deseja editar. Você pode ajustar os três antes de clicar em **Aplicar**. A prévia fica apenas no painel e permite alternar entre **Pedido** e **Agradecimento**. Editar outro modelo mantém o modelo em uso.
+
+- Escolha um dos quatro cantos ou mantenha **Automático**. Nesse modo, o aviso fica no canto inferior direito e sobe se houver risco de cobrir o nome da etapa.
+- Arraste **Tamanho** entre 70% e 160%. O valor inicial é 100%. Se o aviso ficar alto demais para a tela, o aplicativo reduz a escala para manter o texto visível.
+- Escreva até 80 caracteres por frase. Deixe um campo vazio para usar a frase original.
+- **Restaurar este modelo** recupera os ajustes originais apenas da aba selecionada. **Cancelar** descarta todas as edições da janela.
+
+Ao aplicar, as preferências ficam salvas no computador. Se o aviso estiver visível, ele é atualizado na hora.
+
 Para mudar o atalho, clique em **Ctrl + Y** ao lado de Pedido de silêncio, pressione a combinação desejada e clique em **Salvar**. Use Ctrl ou Alt e uma letra, com Shift se desejar. A preferência fica salva no computador. O atalho é global e fica reservado pelo aplicativo enquanto ele estiver aberto. Se você usa Ctrl + Y para refazer edições em outros programas, escolha outra combinação. Os comandos de nível e modelo ficam reservados apenas enquanto o pedido estiver ativo. Se o Windows recusar uma combinação, o painel avisa.
 
 Antes do culto, teste com o programa de apresentação. Se um vídeo em tela cheia exclusiva cobrir o aviso, use uma janela maximizada ou tela cheia sem bordas.

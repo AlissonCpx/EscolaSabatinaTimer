@@ -1,6 +1,6 @@
 {
   "name": "escola-sabatina-timer",
-  "version": "1.5.0",
+  "version": "1.6.0",
   "description": "Timer para Escola Sabatina - Relógio visual com detecção de monitores",
   "author": "Alisson Andrade",
   "license": "MIT",
@@ -45,6 +45,7 @@
       "package.json",
       "timer.js",
       "quiet.js",
+      "quiet-settings.js",
       "overlay.js",
       "overlay.html",
       "hills.svg",

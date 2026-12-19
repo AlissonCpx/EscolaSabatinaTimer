@@ -73,6 +73,10 @@ async function test() {
   operator = panel.web;
   await run("estimate()");
   await capture(panel, 'home');
+  await run("click('#custom-quiet');edit('#qe-corner','top-left');edit('#qe-size',145);edit('#qe-request','Vamos manter o silêncio, por favor?');edit('#qe-reply','Obrigado pela colaboração!')");
+  await capture(panel,'custom16');
+  check('Prévia não liga o aviso', quiet.mode, 'hidden');
+  await run("click('#qe-cancel')");
   check('Boas-vindas sem relógio zerado',await display.run("[document.body.classList.contains('waiting'),digital.offsetWidth]"),[true,0]);
   await capture(display, 'welcome');
   panel.web.send('quiet-key','Ctrl + Y');
@@ -131,13 +135,33 @@ async function test() {
   check('Barras na projeção', await overlay.run(brightBars), 32);
   await capture(panel, 'operator');
   await capture(overlay, 'notice');
+  check('Cancelar descarta o tamanho', quiet.settings.size, 100);
+  await run("click('#custom-quiet');edit('#qe-size',150);edit('#qe-request','<b>Silêncio</b>');edit('#qe-reply','Muito obrigado!');click('#qe-thanks')");
+  await new Promise(resolve => setTimeout(resolve, 100));
+  check('Prévia de agradecimento', await run("document.querySelector('#qe-preview').contentDocument.querySelector('.thanks .reply')?.textContent"), 'Muito obrigado!');
+  check('Edição isolada do aviso ativo', [quiet.mode,quiet.settings.size], ['active',100]);
+  await run("click('#qe-models [data-model=ja]');edit('#qe-request','Vamos manter o silêncio');click('#qe-models [data-model=classic]')");
+  for (const corner of ['top-left','top-right','bottom-left','bottom-right']) {
+    await run("edit('#qe-corner','" + corner + "');click('#quiet-editor .save')");
+    check('Canto e escala ' + corner, await overlay.run(`(() => {
+      const n = document.querySelector('#notice');
+      const r = n.getBoundingClientRect();
+      return [r.top < innerHeight / 2, r.left < innerWidth / 2, Math.abs(r.width / n.offsetWidth - 1.5) < .01,
+        n.querySelector('.request').textContent, n.querySelector('.reply').textContent];
+    })()`), [corner.startsWith('top'),corner.endsWith('left'),true,'<b>Silêncio</b>','Muito obrigado!']);
+    await run("click('#custom-quiet')");
+  }
+  await run("edit('#qe-size',160);edit('#qe-request','W'.repeat(80));click('#quiet-editor .save')");
+  check('Texto longo cabe na tela', await overlay.run("Array.from(document.querySelectorAll('#notice, .request')).every(n=>{const r=n.getBoundingClientRect();return r.top>=0 && r.left>=0 && r.bottom<=innerHeight && r.right<=innerWidth})"),true);
+  await run("click('#custom-quiet');click('#qe-reset');click('#quiet-editor .save')");
+  check('Restaurar o modelo ativo', [quiet.settings.corner,quiet.settings.size], ['auto',100]);
   await run("press('ArrowRight','ArrowRight',true)");
   check('Troca para Sereno',quiet.model,'serene');
   check('Modelo na janela de aviso',await overlay.run("document.querySelector('#notice').dataset.model"),'serene');
   await capture(overlay,'serene');
   await run("press('ArrowRight','ArrowRight',true)");
   check('Troca para Pulso JA',quiet.model,'ja');
-  check('Texto direto no JA',await overlay.run("document.querySelector('.request').textContent"),'Silêncio, por favor');
+  check('Texto personalizado no JA',await overlay.run("document.querySelector('.request').textContent"),'Vamos manter o silêncio');
   check('Logo JA carregado',await overlay.run("document.querySelector('.ja-logo').naturalWidth > 0"),true);
   await capture(overlay,'ja');
   await capture(panel,'ja-panel');
@@ -212,6 +236,8 @@ async function test() {
   await run("localStorage.setItem('sabatina-appearance','{');localStorage.setItem('sabatina-phases','[null]');localStorage.setItem('sabatina-options','null')");
   await run("click('#models [data-model=ja]')");
   const recovered = await page('control');
+  await recovered.run("click('#custom-quiet')");
+  check('Texto JA preservado após restaurar Clássico e reabrir',await recovered.run("document.querySelector('#qe-request').value"),'Vamos manter o silêncio');
   check('Modelo salvo',await recovered.run("document.querySelector('#models [aria-pressed=true]').dataset.model"),'ja');
   check('Atalho salvo após reabertura', await recovered.run("document.querySelector('#shortcut span').textContent"), 'Ctrl + K');
   check('Recuperação de dados inválidos', await recovered.run('[appearance.mode, phases.length, options.showPhaseTimer]'), ['analog',3,true]);

@@ -82,10 +82,13 @@
         <div class="line"><h2><svg class="icon waveform" aria-hidden="true" viewBox="0 0 24 24"><path d="M3 10v4M7 6v12M12 2v20M17 7v10M21 10v4"/></svg> Pedido de silêncio</h2>
           <button id="shortcut" title="Ver atalhos e alterar a combinação" aria-label="Alterar atalho do pedido de silêncio"><svg class="icon keyboard" aria-hidden="true" viewBox="0 0 24 24"><path d="M2 5h20v14H2zM6 9h.1M10 9h.1M14 9h.1M18 9h.1M6 12h.1M10 12h.1M14 12h.1M18 12h.1M9 15h6"/></svg> <span></span> <svg class="icon edit" aria-hidden="true" viewBox="0 0 24 24"><path d="M4 16 17 3l4 4L8 20l-5 1zM14 6l4 4"/></svg></button>
         </div>
-        <div id="models" role="group" aria-label="Modelo do aviso">
-          <button data-model="classic">Clássico</button>
-          <button data-model="serene">Sereno</button>
-          <button data-model="ja">Pulso JA</button>
+        <div class="model-row">
+          <div id="models" role="group" aria-label="Modelo do aviso">
+            <button data-model="classic">Clássico</button>
+            <button data-model="serene">Sereno</button>
+            <button data-model="ja">Pulso JA</button>
+          </div>
+          <button id="custom-quiet" aria-haspopup="dialog">Personalizar</button>
         </div>
         <p id="quiet-hint">Funciona sobre outros programas, mesmo sem projetar.</p>
         <div class="level-control">
@@ -165,11 +168,50 @@
 
   <div id="feedback" role="status">Display atualizado</div>
 
+  <dialog id="quiet-editor" aria-labelledby="qe-title">
+    <form>
+      <h2 id="qe-title">Personalizar pedido de silêncio</h2>
+      <p>Escolha um modelo para editar. Cada um guarda seus próprios ajustes.</p>
+      <div class="qe-tabs" id="qe-models" role="group" aria-label="Modelo para editar"></div>
+      <div class="qe-grid">
+        <div>
+          <div class="line"><strong>Prévia</strong><small>Visível só aqui</small></div>
+          <iframe id="qe-preview" src="overlay.html" title="Prévia do aviso" tabindex="-1"></iframe>
+          <div class="qe-tabs" role="group" aria-label="Mensagem na prévia">
+            <button type="button" id="qe-active">Pedido</button>
+            <button type="button" id="qe-thanks">Agradecimento</button>
+          </div>
+        </div>
+        <div class="qe-fields">
+          <label>Posição na tela
+            <select id="qe-corner">
+              <option value="auto">Automático</option>
+              <option value="top-left">Superior esquerdo</option>
+              <option value="top-right">Superior direito</option>
+              <option value="bottom-left">Inferior esquerdo</option>
+              <option value="bottom-right">Inferior direito</option>
+            </select>
+          </label>
+          <label><span class="line">Tamanho <output for="qe-size" id="qe-percent"></output></span>
+            <input type="range" min="70" max="160" step="5" id="qe-size">
+          </label>
+          <label>Pedido de silêncio<input type="text" id="qe-request" maxlength="80"></label>
+          <label>Agradecimento<input type="text" id="qe-reply" maxlength="80"></label>
+        </div>
+      </div>
+      <div class="qe-footer">
+        <button type="button" id="qe-reset">Restaurar este modelo</button>
+        <button type="button" id="qe-cancel">Cancelar</button>
+        <button class="save" type="submit">Aplicar</button>
+      </div>
+    </form>
+  </dialog>
   <script src="appearance.js"></script>
   <script src="timer.js"></script>
   <script src="control.js"></script>
   <script src="designer.js"></script>
   <script src="meter.js"></script>
+  <script src="quiet-settings.js"></script>
   <script src="quiet.js"></script>
 </body>
 </html>

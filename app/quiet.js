@@ -26,36 +26,39 @@
   }
 
   if (notice) {
-    if (window !== window.top) return;
+    const preview = window !== window.top;
+    if (preview) document.body.classList.add('preview');
+    let style;
     let expiry;
     // Move to the upper corner when a large phase name needs the lower one.
     let label;
     function position() {
+      if (!style || !notice.offsetWidth) return;
+      const scale = Math.min(style.size / 100, .92 * innerHeight / notice.offsetHeight,
+        .92 * innerWidth / notice.offsetWidth);
+      notice.style.setProperty('--size', scale);
       const rect = label ?? { right: 0, bottom: 0 };
       const margin = Math.min(innerWidth, innerHeight) * .03;
-      const overlaps = rect.right + margin * 1.5 > innerWidth - notice.offsetWidth &&
-        rect.bottom + margin * 1.5 > innerHeight - notice.offsetHeight;
-      notice.classList.toggle('upper', overlaps);
+      const overlaps = rect.right + margin * 1.5 > innerWidth - scale * notice.offsetWidth &&
+        rect.bottom + margin * 1.5 > innerHeight - scale * notice.offsetHeight;
+      notice.classList.toggle('upper', style.corner === 'auto' ? overlaps : style.corner.startsWith('top'));
+      notice.classList.toggle('left', style.corner.endsWith('left'));
     }
     const observer = new ResizeObserver(position);
     observer.observe(notice);
     window.addEventListener("resize", position);
-    api.onQuiet(({ mode, level, until, model, label: rect }) => {
+    function receive({ mode, level, until, model, label: rect, settings }) {
       label = rect;
       clearTimeout(expiry);
       const thanks = mode === 'thanks';
       const remaining = until - Date.now();
-      const show = mode === 'active' || (thanks && remaining > 0);
+      const show = mode === 'active' || (thanks && (preview || remaining > 0));
       notice.classList.toggle('visible', show);
       if (!show) { stop(); return; }
       notice.classList.toggle('thanks', thanks);
       notice.dataset.model = model || 'classic';
-      const messages = {
-        classic: ['Um pouco de silêncio, por favor', 'Obrigado pelo silêncio!'],
-        serene: ['Um momento de reverência', 'Obrigado pela reverência!'],
-        ja: ['Silêncio, por favor', 'Obrigado pelo silêncio!']
-      };
-      const [request, reply] = messages[model] || messages.classic;
+      style = QuietSettings.normalize(model, settings);
+      const {request, reply} = style;
       for (const [selector, text, hidden] of [['.request', request, thanks], ['.reply', reply, !thanks]]) {
         const part = notice.querySelector(selector);
         if (part.textContent !== text) part.textContent = text;
@@ -63,8 +66,12 @@
       }
       draw(level, true, model);
       position();
-      if (thanks) expiry = setTimeout(() => { stop(); notice.classList.remove('visible'); }, remaining);
+      if (thanks && !preview) expiry = setTimeout(() => { stop(); notice.classList.remove('visible'); }, remaining);
+    }
+    if (preview) window.addEventListener('message', event => {
+      if (event.source === window.parent && event.data?.type === 'quiet-preview') receive(event.data);
     });
+    else api.onQuiet(receive);
     return;
   }
 
@@ -78,6 +85,11 @@
   const models = QuietMeter.models;
   let model = localStorage.getItem(modelKey);
   if (!models.includes(model)) model = models[0];
+  let preferences = QuietSettings.load();
+  QuietSettings.setup(() => model, () => preferences, next => {
+    preferences = next;
+    sync();
+  });
   const auto = $('#auto-quiet');
   let interval;
   const toggle = $('#toggle-quiet');
@@ -122,7 +134,7 @@
   }
 
   function sync() {
-    api.sendQuiet({ mode, level, until, model, monitor: selectedDisplayId });
+    api.sendQuiet({ mode, level, until, model, settings: preferences[model], monitor: selectedDisplayId });
   }
 
   function setModel(next) {
@@ -212,7 +224,7 @@
   });
   api.onQuietKey(key => {
     // A minimized panel can still have the appearance dialog open.
-    if (dialog.open && document.hasFocus()) return;
+    if ((dialog.open || $('#quiet-editor').open) && document.hasFocus()) return;
     handle(key, true);
   });
   api.onQuietWarning(showFeedback);

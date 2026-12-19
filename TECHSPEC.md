@@ -38,6 +38,8 @@ Ao carregar o display, did-finish-load envia o último estado disponível. A pro
 
 O processo principal cria uma BrowserWindow transparente independente em overlay.js. A janela usa showInactive, setIgnoreMouseEvents e nível screen-saver para apresentar overlay.html no monitor escolhido sem receber o foco. O painel envia modo, nível, validade do agradecimento e monitor por quiet-state. O display do timer envia a posição da etapa por quiet-label para evitar sobreposição.
 
+quiet-settings.js normaliza os campos corner, size, request e reply por modelo em sabatina-quiet-appearance no localStorage. O editor trabalha em uma cópia e envia a prévia para um iframe local de overlay.html por postMessage. Somente Aplicar persiste a cópia e sincroniza o modelo ativo por quiet-state, preservando nível e validade. A janela usa textContent nas duas frases e reserva a altura da maior durante a transição. A posição automática leva em conta a escala. Cantos fixos têm prioridade sobre a prevenção de sobreposição.
+
 O processo principal registra o atalho global com globalShortcut, envia os comandos ao painel via quiet-key e libera os atalhos de nível ao iniciar o agradecimento ou ocultar o aviso. A troca do atalho só desativa o anterior após registrar a nova combinação. A chave sabatina-quiet-key guarda a preferência.
 
 No Windows, npm run test:overlay verifica a janela nativa e o registro de atalhos. O teste mostra o aviso brevemente no monitor principal e requer que as teclas estejam livres.
