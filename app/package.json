@@ -1,6 +1,6 @@
 {
   "name": "escola-sabatina-timer",
-  "version": "1.7.1",
+  "version": "1.7.2",
   "description": "Timer para Escola Sabatina - Relógio visual com detecção de monitores",
   "author": "Alisson Andrade",
   "license": "MIT",
@@ -30,8 +30,7 @@
           ]
         }
       ],
-      "icon": "icon.png",
-      "signAndEditExecutable": false
+      "icon": "icon.png"
     },
     "portable": {
       "artifactName": "EscolaSabatinaTimer.exe"

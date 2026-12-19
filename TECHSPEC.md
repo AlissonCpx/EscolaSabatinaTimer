@@ -69,3 +69,4 @@ Os backups ficam em backups/preferencias-X.Y.Z.json dentro de app.getPath('userD
 
 - npm run test:updates exercita a migração em perfil temporário. Defina PREVIOUS_APP e UPDATE_APP com os caminhos dos dois pacotes app.asar para testar versões diferentes.
 - Depois de npm run build:all, execute npx electron test/update-download.js em app para validar o instalador local com o atualizador empacotado. O teste intercepta a execução do instalador. Acrescente --published para verificar a publicação mais recente no GitHub.
+- No Windows, depois de gerar os pacotes, execute node test/windows-icon.js para verificar o ícone no executável interno. O teste também aceita caminhos dos executáveis extraídos dos pacotes. Mantenha a edição de recursos do electron-builder habilitada mesmo sem certificado. Desativar signAndEditExecutable mantém o ícone e os metadados do Electron.

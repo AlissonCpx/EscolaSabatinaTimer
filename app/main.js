@@ -5,6 +5,7 @@
  */
 const { app, BrowserWindow, ipcMain, screen } = require('electron');
 const path = require('path');
+if (process.platform === 'win32') app.setAppUserModelId('com.escolasabatina.timer');
 
 let controlWindow = null;
 let displayWindow = null;
@@ -55,7 +56,7 @@ function createControlWindow() {
     autoHideMenuBar: true,
     title: 'Escola Sabatina — Controle',
     backgroundColor: '#111827',
-    icon: path.join(__dirname, 'logo.png'),
+    icon: path.join(__dirname, 'icon.png'),
     webPreferences: {
       additionalArguments: enableUpdates ? ['--sabatina-updates'] : [],
       preload: path.join(__dirname, 'preload.js'),
@@ -94,6 +95,7 @@ function createDisplayWindow(displayId) {
     x,
     y,
     frame: false,
+    icon: path.join(__dirname, 'icon.png'),
     resizable: false,
     movable: false,
     alwaysOnTop: true,
