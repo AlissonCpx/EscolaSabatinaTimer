@@ -1,76 +1,128 @@
+<div align="center">
+
 # Escola Sabatina Timer
 
-Aplicativo para Windows com um painel para o operador e uma tela de projeção em tela cheia. O programa divide o tempo entre as etapas da Escola Sabatina e mostra o andamento de cada uma.
+**Organize o tempo no computador e mostre no telão quanto falta para cada etapa da Escola Sabatina.**
 
-## Instalação no Windows x64
+Windows 64 bits &nbsp; · &nbsp; Funciona offline &nbsp; · &nbsp; Versão 1.6.0
 
-Para o computador da igreja, abra o instalador, escolha a pasta e conclua a instalação. Abra o programa pelo menu Iniciar ou pelo atalho da área de trabalho. A versão portátil pode ser executada diretamente. Feche outras versões antes de abrir o programa para evitar disputa pelos atalhos.
+**[⬇ Baixar instalador](https://github.com/AlissonCpx/EscolaSabatinaTimer/releases/download/v1.6.0/EscolaSabatinaTimer-Instalador-1.6.0.exe)** &nbsp; · &nbsp; **[⬇ Baixar versão portátil](https://github.com/AlissonCpx/EscolaSabatinaTimer/releases/download/v1.6.0/EscolaSabatinaTimer-Portatil-1.6.0.exe)**
 
-## Como usar
+[Primeiros passos](#primeiros-passos) · [Projeção](#projeção) · [Pedido de silêncio](#pedido-de-silêncio) · [Atalhos](#atalhos) · [Dúvidas](#dúvidas)
 
-1. Abra o aplicativo e selecione o monitor do projetor.
-2. Clique na cor, no nome ou nos minutos de cada etapa para personalizar o programa. Clique em **Editar** para desativar, remover ou reordenar as etapas. Clique em **Pronto** para voltar aos minutos.
-3. Clique em **Aparência**. Confira o resultado na prévia e clique em **Aplicar**. Para descartar as alterações, use **Cancelar** ou Esc.
-4. Clique em **Projetar**. Escolha uma hora final para hoje ou deixe o programa calcular o término pela soma das durações.
-5. Clique em **Iniciar**. Use o painel para ajustar o tempo, pausar, retomar ou reiniciar. A pausa congela o tempo restante e adia o término pela duração da pausa.
+<img src="docs/imagens/painel.png" alt="Painel do operador com a programação de 55 minutos, seleção do projetor, controles de tempo e pedido de silêncio" width="880">
 
-O padrão é de 10 minutos para Confraternização, 30 para Estudo da Lição e 15 para Pastoreiro. O campo Término mostra a previsão para uma sessão iniciada agora. Para fixar um horário, edite o campo antes de iniciar. Alterar uma duração volta a calcular o término pela soma dos minutos.
+</div>
+
+## Qual arquivo baixar?
+
+Escolha **apenas uma** das opções. Depois de baixar, abra a pasta **Downloads** do Windows e dê dois cliques no arquivo.
+
+| Onde vai usar? | Download | Como abrir |
+| --- | --- | --- |
+| No computador da igreja | **[Instalador](https://github.com/AlissonCpx/EscolaSabatinaTimer/releases/download/v1.6.0/EscolaSabatinaTimer-Instalador-1.6.0.exe)** · recomendado | Siga as instruções de instalação. Depois, procure **Escola Sabatina Timer** no menu Iniciar. |
+| Em computadores diferentes ou pelo pendrive | **[Portátil](https://github.com/AlissonCpx/EscolaSabatinaTimer/releases/download/v1.6.0/EscolaSabatinaTimer-Portatil-1.6.0.exe)** | Abra o arquivo diretamente, sem instalar. As preferências ficam no computador usado. |
+
+Os dois arquivos têm os mesmos recursos. O Windows pode exibir um aviso de editor desconhecido porque os executáveis ainda não têm assinatura digital. Use os links acima ou a [página oficial da versão 1.6.0](https://github.com/AlissonCpx/EscolaSabatinaTimer/releases/tag/v1.6.0). Os arquivos *Source code* são para quem deseja trabalhar no código.
+
+## Primeiros passos
+
+1. **Conecte o projetor.** No Windows, pressione <kbd>Win</kbd> + <kbd>P</kbd> e escolha **Estender**. Assim, o painel fica no computador e a igreja vê apenas a apresentação.
+2. **Escolha a tela.** Abra o aplicativo e selecione o projetor na lista ao lado de **Projetar**.
+3. **Confira as etapas.** O programa começa com 55 minutos, divididos em 10 de Confraternização, 30 de Estudo da Lição e 15 de Pastoreiro. Clique no nome, na cor ou nos minutos para ajustar.
+4. **Clique em Projetar.** Confira se a mensagem “Começaremos em breve” apareceu no telão. A contagem só começa quando você clicar em **Iniciar**.
+5. **Clique em Iniciar.** O relógio avança pelas etapas automaticamente. Durante o programa, use **Pausar**, **Retomar**, **−5 min** ou **+5 min** conforme precisar.
+
+> [!TIP]
+> **Precisa encerrar às 10h20?** Primeiro ajuste as etapas. Depois digite `10:20` em **Término** e clique em **Iniciar**. Se mudar os minutos de uma etapa antes de começar, confira o horário novamente. Uma pausa adia o término pelo tempo que o relógio ficou parado.
+
+Para incluir mais um momento, clique em **Adicionar etapa**. Use **Editar** para reordenar, desativar ou remover etapas e **Pronto** para voltar.
+
+## Projeção
+
+O telão mostra a etapa atual e quanto falta para ela acabar. Em **Aparência**, escolha o relógio que a igreja vai ver.
+
+| Analógico | Digital | Anel com tempo total |
+| :---: | :---: | :---: |
+| ![Ponteiro e arcos por etapa sobre montanhas ao anoitecer](docs/imagens/analogico.png) | ![Tempo total em números grandes durante o Estudo da Lição](docs/imagens/digital.png) | ![Relógio em anel no tema Marfim durante a Confraternização](docs/imagens/anel.png) |
+| Cada cor representa uma etapa. | O tempo restante ganha destaque. | Os números e os arcos aparecem juntos. |
+
+**Experimente antes de projetar.** Edite o título, escolha o fundo e ajuste o tamanho dos textos e do relógio. A prévia usa uma programação de exemplo. Clique em **Aplicar** para atualizar a tela sem interromper a contagem.
+
+<details>
+<summary><strong>Ver a tela de aparência e as opções de ajuste</strong></summary>
+
+![Janela de aparência com prévia, escolha do relógio, temas e controles de tamanho](docs/imagens/aparencia.png)
+
+- Escolha Noite, Bosque, Ameixa, Marfim ou uma cor personalizada. Desmarque **Paisagem** para usar um fundo liso.
+- Ajuste o título, o relógio, a etapa e o cronômetro entre 60% e 140%. Você também pode ocultar o logotipo, a barra de progresso e as animações decorativas.
+- No painel principal, **Tempo da etapa** controla o cronômetro inferior. **Som ao concluir** ativa o aviso sonoro de encerramento.
+- Para voltar ao visual original, clique em **Restaurar padrão** e depois em **Aplicar**.
+
+</details>
 
 ## Pedido de silêncio
 
-Escolha **Clássico** para barras, **Sereno** para curvas suaves ou **Pulso JA** para a onda azul com a mensagem “Silêncio, por favor” e o [logotipo JA publicado pela Divisão Sul-Americana](https://downloads.adventistas.org/pt/ministerio-jovem/logomarcas/manual-da-marca-ja/). O painel guarda a última escolha. A simulação não capta áudio.
+Durante o culto, você pode mostrar um aviso discreto sobre slides ou vídeos. **O termômetro é simulado e não usa o microfone.** Basta selecionar a tela e deixar o aplicativo aberto ou minimizado. Funciona mesmo com a projeção do relógio desligada.
 
-Para operar sem o mouse, pressione **Ctrl + Y**, depois **Ctrl + Shift + ↓**. O nível cai um ponto a cada três segundos. Do nível 8 ao 3 são 15 segundos, seguidos de cinco segundos de agradecimento. Repita a combinação de redução ou ajuste manualmente para interromper a descida.
+![Modelos de pedido de silêncio lado a lado, com barras no Clássico, curvas no Sereno e onda azul no Pulso JA](docs/imagens/avisos.png)
 
-1. Selecione o monitor do culto no topo do painel. Basta manter o aplicativo aberto ou minimizado. Não é preciso clicar em **Projetar** nem iniciar o relógio.
-2. Clique em **Mostrar aviso** ou pressione **Ctrl + Y**. O pedido aparece no canto da tela escolhida com o visual selecionado.
-3. Conforme a igreja se aquieta, pressione **−**. Se precisar subir o nível, use **+**. Também há dois botões ao lado das barras no painel.
-4. Ao chegar ao nível 3 de 10, o agradecimento do modelo aparece por cinco segundos e desaparece suavemente. Pressione o atalho novamente ou clique em **Agradecer** para iniciar a mesma despedida em qualquer nível. As barras continuam se movendo suavemente até o aviso desaparecer. Para retirar sem agradecer, clique em **Ocultar aviso**.
+1. Clique em **Mostrar aviso** ou pressione <kbd>Ctrl</kbd> + <kbd>Y</kbd>.
+2. Conforme a igreja se aquieta, use **−** para baixar o nível ou **+** para subir. Se preferir, clique em **Reduzir aos poucos**.
+3. Ao chegar ao nível 3, o aviso agradece por cinco segundos e desaparece. Para agradecer antes, pressione <kbd>Ctrl</kbd> + <kbd>Y</kbd> novamente. **Ocultar aviso** retira o cartão sem agradecimento.
 
-A escala vai até 10 e começa em 8. O operador pode reduzir o nível manualmente ou iniciar a redução gradual. A indicação numérica do painel responde de imediato e a animação acompanha as mudanças suavemente. A animação varia sozinha e não usa microfone. As barras do painel permitem preparar o nível antes de exibir o aviso. A janela transparente deixa os cliques passarem para a apresentação. O aviso aparece em um monitor por vez.
+> [!TIP]
+> **Para fazer tudo pelo teclado**, pressione **Ctrl + Y** e depois **Ctrl + Shift + ↓**. A partir do nível inicial 8, a redução leva 15 segundos. Repita o segundo atalho ou ajuste o nível para interromper a redução.
 
-Em **Pedido de silêncio → Personalizar**, selecione o modelo que deseja editar. Você pode ajustar os três antes de clicar em **Aplicar**. A prévia fica apenas no painel e permite alternar entre **Pedido** e **Agradecimento**. Editar outro modelo mantém o modelo em uso.
+### Personalize cada modelo
 
-- Escolha um dos quatro cantos ou mantenha **Automático**. Nesse modo, o aviso fica no canto inferior direito e sobe se houver risco de cobrir o nome da etapa.
-- Arraste **Tamanho** entre 70% e 160%. O valor inicial é 100%. Se o aviso ficar alto demais para a tela, o aplicativo reduz a escala para manter o texto visível.
-- Escreva até 80 caracteres por frase. Deixe um campo vazio para usar a frase original.
-- **Restaurar este modelo** recupera os ajustes originais apenas da aba selecionada. **Cancelar** descarta todas as edições da janela.
+Em **Pedido de silêncio → Personalizar**, escolha **Clássico**, **Sereno** ou **Pulso JA**. Cada modelo guarda o canto da tela, o tamanho de 70% a 160% e duas frases de até 80 caracteres. Alterne entre **Pedido** e **Agradecimento** para conferir as mensagens antes de clicar em **Aplicar**.
 
-Ao aplicar, as preferências ficam salvas no computador. Se o aviso estiver visível, ele é atualizado na hora.
+![Prévia do aviso no canto superior esquerdo com tamanho de 145% e campos separados para pedido e agradecimento](docs/imagens/personalizar-aviso.png)
 
-Para mudar o atalho, clique em **Ctrl + Y** ao lado de Pedido de silêncio, pressione a combinação desejada e clique em **Salvar**. Use Ctrl ou Alt e uma letra, com Shift se desejar. A preferência fica salva no computador. O atalho é global e fica reservado pelo aplicativo enquanto ele estiver aberto. Se você usa Ctrl + Y para refazer edições em outros programas, escolha outra combinação. Os comandos de nível e modelo ficam reservados apenas enquanto o pedido estiver ativo. Se o Windows recusar uma combinação, o painel avisa.
-
-Antes do culto, teste com o programa de apresentação. Se um vídeo em tela cheia exclusiva cobrir o aviso, use uma janela maximizada ou tela cheia sem bordas.
-
-## Aparência
-
-Antes do início aparece “Começaremos em breve”. Durante a sessão, a projeção mostra a etapa atual e sua posição na sequência. Ao final, o relógio dá lugar à mensagem “Concluído”.
-
-Em **Aparência**, desmarque **Paisagem** para usar apenas a cor de fundo escolhida. Desmarque **Animações** para retirar o movimento da luz e as transições decorativas do relógio. Os números e o ponteiro continuam acompanhando a contagem.
-
-- **Analógico** mostra o ponteiro e os arcos coloridos.
-- **Digital** destaca o tempo total restante em números grandes.
-- **Anel com tempo total** combina os arcos, o marcador de progresso e os números.
-- Use os fundos Noite, Bosque, Ameixa ou Marfim, ou escolha outra cor. O texto se adapta ao contraste.
-- Edite o título, o logotipo visível e a barra de progresso. Ajuste separadamente o tamanho do título, do relógio, da etapa e do cronômetro entre 60% e 140%.
-- O cronômetro inferior indica quanto falta para terminar a etapa atual. Sua visibilidade e o som de conclusão ficam no painel principal.
-- A prévia usa dados de exemplo. Aplicar o visual durante uma sessão preserva o tempo e a pausa. Para recuperar o visual original, clique em **Restaurar padrão** e em **Aplicar**.
-
-As preferências são locais. As fontes Inter e Poppins acompanham o aplicativo e funcionam sem internet.
+Em **Automático**, o aviso fica no canto inferior direito e sobe quando pode cobrir o nome da etapa. Deixe uma frase vazia para recuperar o texto original ou use **Restaurar este modelo** para redefinir todos os ajustes daquela aba.
 
 ## Atalhos
 
-| Tecla | Ação |
-| --- | --- |
-| Espaço | Iniciar, pausar ou retomar |
-| ← / → | Remover ou adicionar 5 minutos |
-| Ctrl + Y | Mostrar o pedido de silêncio ou encerrar agradecendo |
-| − / + ou Ctrl + ↓ / ↑ | Ajustar o nível do aviso visível |
-| Ctrl + → | Alternar entre Clássico, Sereno e Pulso JA |
-| Ctrl + Shift + ↓ | Iniciar ou parar a redução gradual |
-| Esc | Fechar a personalização ou a projeção |
+| Teclas | Ação | Onde funciona |
+| --- | --- | --- |
+| **Espaço** | Iniciar, pausar ou retomar | Painel |
+| **←** ou **→** | Tirar ou acrescentar 5 minutos | Painel |
+| **Esc** | Fechar a personalização ou a projeção | Painel |
+| **Ctrl + Y** | Mostrar o pedido ou encerrar agradecendo | Mesmo minimizado |
+| **−** ou **+** | Baixar ou subir o nível | Com o aviso ativo |
+| **Ctrl + ↓** ou **Ctrl + ↑** | Baixar ou subir o nível | Com o aviso ativo |
+| **Ctrl + →** | Trocar o modelo | Com o aviso ativo |
+| **Ctrl + Shift + ↓** | Iniciar ou parar a redução gradual | Com o aviso ativo |
 
-Os atalhos de tempo ficam suspensos ao editar campos ou personalizar a apresentação.
+**Para trocar o atalho**, clique em **Ctrl + Y** ao lado de **Pedido de silêncio**, pressione a nova combinação e clique em **Salvar**. Use Ctrl ou Alt com uma letra e, se quiser, Shift. Escolha uma combinação que não precise usar em outros programas enquanto o aplicativo estiver aberto.
+
+## Dúvidas
+
+<details>
+<summary><strong>O painel está aparecendo no telão. Como resolver?</strong></summary>
+
+Pressione **Win + P** e escolha **Estender**. Clique em **Encerrar projeção** se ela estiver aberta, selecione o outro monitor no painel e clique em **Projetar**.
+
+</details>
+
+<details>
+<summary><strong>O aviso não aparece sobre o vídeo. O que conferir?</strong></summary>
+
+Confira o monitor selecionado e teste **Mostrar aviso**. Alguns reprodutores em tela cheia exclusiva podem cobrir o aviso. Experimente uma janela maximizada ou o modo de tela cheia sem bordas.
+
+</details>
+
+<details>
+<summary><strong>O atalho está indisponível. Como corrigir?</strong></summary>
+
+Feche outras cópias do aplicativo, inclusive a versão portátil. Se outro programa já estiver usando a combinação, escolha um novo atalho no painel.
+
+</details>
+
+Encontrou um problema? [Conte o que aconteceu](https://github.com/AlissonCpx/EscolaSabatinaTimer/issues/new) e informe a versão do Windows e o que você estava fazendo.
+
+---
 
 ## Desenvolvimento
 
@@ -94,4 +146,4 @@ Consulte [TECHSPEC.md](TECHSPEC.md) para entender a arquitetura e os testes de p
 
 [MIT](LICENSE) · Alisson Andrade
 
-O arquivo app/logo-ja.png é o logotipo original do Ministério Jovem, distribuído no pacote da Divisão Sul-Americana citado acima. A licença do código não se estende à marca.
+O arquivo app/logo-ja.png é o logotipo original do Ministério Jovem, distribuído no pacote da Divisão Sul-Americana disponível no [site oficial do Ministério Jovem](https://downloads.adventistas.org/pt/ministerio-jovem/logomarcas/manual-da-marca-ja/). A licença do código não se estende à marca.
